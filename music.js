@@ -11,7 +11,8 @@ const catalog = [
     "cover": "assets/sun.webp",
     "accent": "#ffa566",
     "halo": "255,127,73",
-    "pos": "82% center"
+    "pos": "82% center",
+    "bytes": 962019
   },
   {
     "id": "orbit",
@@ -23,7 +24,8 @@ const catalog = [
     "cover": "assets/orbit.svg",
     "accent": "#c3abff",
     "halo": "165,137,255",
-    "pos": "center"
+    "pos": "center",
+    "bytes": 789797
   },
   {
     "id": "ja",
@@ -35,7 +37,8 @@ const catalog = [
     "cover": "assets/ja.svg",
     "accent": "#82def5",
     "halo": "88,190,255",
-    "pos": "center"
+    "pos": "center",
+    "bytes": 137571
   },
   {
     "id": "jb",
@@ -47,7 +50,8 @@ const catalog = [
     "cover": "assets/jb.svg",
     "accent": "#ffb3cf",
     "halo": "255,110,166",
-    "pos": "center"
+    "pos": "center",
+    "bytes": 151406
   }
 ];
 const $=id=>document.getElementById(id);
@@ -62,7 +66,7 @@ const press=(el,on)=>el.setAttribute('aria-pressed',String(!!on));
 const bar=el=>el.style.setProperty('--v',(el.value-el.min)*100/(el.max-el.min)+'%');
 const lower=t=>t.toLocaleLowerCase('ru').replace(/ё/g,'е');
 let noticeTimer;
-function notify(s){clearTimeout(noticeTimer);$('message').textContent=s;$('message').classList.add('show');noticeTimer=setTimeout(()=>$('message').classList.remove('show'),3650)}
+function notify(s){clearTimeout(noticeTimer);$('message').textContent=s;$('message').classList.add('show');noticeTimer=setTimeout(()=>{$('message').classList.remove('show');$('message').textContent=''},3650)}
 let st={};
 try{st=JSON.parse(localStorage.getItem('fep-music-01'))||{}}catch{}
 const stars=new Set(Array.isArray(st.stars)?st.stars:[]);
@@ -150,13 +154,54 @@ function showTrack(){
  $('cover').classList.remove('pop');void $('cover').offsetWidth;$('cover').classList.add('pop');
  heart($('star'),cur);updateMedia();refreshPlay();progress();
 }
+let loadingDemo=null;
+async function prepareDemo(t){
+ if(t.local||t.src.startsWith('blob:'))return;
+ if(!t.downloading){
+   t.downloading=(async()=>{
+     for(let i=0;i<2;i++){
+       try{
+         const r=await fetch(t.src,{cache:i?'reload':'default',credentials:'omit'});
+         if(!r.ok)throw Error('audio unavailable');
+         const file=await r.blob();
+         if(file.size!==t.bytes)throw Error('incomplete audio');
+         t.src=URL.createObjectURL(file.slice(0,file.size,'audio/mpeg'));
+         return;
+       }catch(e){if(i)throw e}
+     }
+   })().finally(()=>{t.downloading=null});
+ }
+ return t.downloading;
+}
 function choose(t,autoplay){
  if(!t)return;
- audio.pause();cur=t;sel++;
- audio.src=t.src;audio.load();audio.playbackRate=rate;
- showTrack();if(autoplay)play();
+ audio.pause();cur=t;const id=++sel;loadingDemo=null;$('play').removeAttribute('aria-busy');
+ const attach=start=>{
+   audio.src=t.src;audio.load();audio.playbackRate=rate;
+   showTrack();if(start)play();
+ };
+ if(t.local||t.src.startsWith('blob:')){attach(autoplay);return}
+ audio.removeAttribute('src');audio.load();
+ showTrack();
+ const pending={start:autoplay};
+ loadingDemo=pending;
+ $('play').setAttribute('aria-busy','true');
+ if(autoplay)ensureAudio();
+ prepareDemo(t).then(()=>{
+   if(sel!==id)return;
+   loadingDemo=null;$('play').removeAttribute('aria-busy');attach(pending.start);
+ }).catch(()=>{
+   if(sel!==id)return;
+   loadingDemo=null;$('play').removeAttribute('aria-busy');
+   notify('Демотрек не загрузился. Повтори попытку или добавь свой файл.');
+   refreshPlay();
+ });
 }
 function play(){
+ if(loadingDemo){loadingDemo.start=true;ensureAudio();return}
+ if(!cur.local&&!cur.src.startsWith('blob:')){choose(cur,true);return}
+
+
  const id=sel;
  if(!audio.paused&&!audio.ended)return;
  if(audio.ended)audio.currentTime=0;
@@ -166,7 +211,7 @@ function play(){
    refreshPlay();
  }});
 }
-function toggle(){playing()?audio.pause():play()}
+function toggle(){if(loadingDemo&&loadingDemo.start){loadingDemo.start=false;return}playing()?audio.pause():play()}
 function step(dir,end=false){
  if(dir<0&&audio.currentTime>3.5&&!end){audio.currentTime=0;progress();return}
  const q=queue(),idx=q.indexOf(cur);
