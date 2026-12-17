@@ -5,33 +5,36 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#131317">
 <meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' blob: data:; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self'; media-src 'self' blob: data: https:; img-src 'self' data: blob: https:; connect-src 'self' https://api.audius.co https://fep-music-online.woodsypansy256.chatgpt.site https://open.spotify.com https://soundcloud.com https://itunes.apple.com https://accounts.google.com; frame-src https://accounts.google.com https://open.spotify.com https://w.soundcloud.com https://embed.music.apple.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>FEP Music</title>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="description" content="FEP Music от FEP mods. Слушай музыку с устройства в браузере или скачай плеер для Android и Windows. Встроенный эквалайзер, поиск и избранное.">
+<meta name="description" content="FEP Music от FEP mods. Находи треки онлайн, слушай свою музыку и сохраняй избранное. Открывай ссылки из Spotify и SoundCloud.">
 <link rel="stylesheet" href="music.css">
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.7 5.85a5.46 5.46 0 0 0-7.72 0L12 6.85l-1-1a5.46 5.46 0 0 0-7.72 7.72L12 22l8.7-8.43a5.45 5.45 0 0 0 0-7.72Z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M20.8 20.8l-4.9-4.9M18 10.6a7.4 7.4 0 1 1-14.8 0 7.4 7.4 0 0 1 14.8 0Z"/></symbol><symbol id="i-loop" viewBox="0 0 24 24"><path d="M16 2l3.5 3.5L16 9M19.5 5.5H7a4 4 0 0 0-4 4V12m5 10-3.5-3.5L8 15m-3.5 3.5H17a4 4 0 0 0 4-4V12"/></symbol><symbol id="i-one" viewBox="0 0 24 24"><path d="M17 2l3.5 3.5L17 9M20.5 5.5H7a4 4 0 0 0-4 4V12m4 10-3.5-3.5L7 15m-3.5 3.5H17a4 4 0 0 0 4-4V12M10.8 10.7l1.8-1.6v5.8"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 5.5h2.5c5.8 0 7.5 13 13 13H21m-3-3 3 3-3 3M3 18.5h2.5q2.5 0 4.2-3M14.4 8.5q2.1-3 4.1-3H21m-3-3 3 3-3 3"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M13 16v-5l3 .8M13 16a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M3 3l18 18M6.5 7A6.2 6.2 0 0 0 5 10a4.5 4.5 0 0 0 .5 9H16m5-2a5 5 0 0 0-3.4-8.5A6.5 6.5 0 0 0 9 4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10v1a7 7 0 1 0 14 0v-1M12 18v4M9 22h6"/></symbol><symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 6h5m5 0h8M3 18h5m5 0h8M3 12h11m5 0h2M8 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M8 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></symbol><symbol id="i-silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.1a1 1 0 0 1 1.5-.85L20.1 11a1.18 1.18 0 0 1 0 2L7.5 20.75A1 1 0 0 1 6 19.9Z" fill="currentColor" style="stroke-width:1.4"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M5.5 4h4v16h-4zM14.5 4h4v16h-4z" fill="currentColor" style="stroke-width:1.4"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M4 5h1.7v14H4zM19 5l-11 7 11 7z" fill="currentColor" style="stroke-width:1.4"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M20 5h-1.7v14H20zM5 5l11 7-11 7z" fill="currentColor" style="stroke-width:1.4"/></symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.7 5.85a5.46 5.46 0 0 0-7.72 0L12 6.85l-1-1a5.46 5.46 0 0 0-7.72 7.72L12 22l8.7-8.43a5.45 5.45 0 0 0 0-7.72Z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M20.8 20.8l-4.9-4.9M18 10.6a7.4 7.4 0 1 1-14.8 0 7.4 7.4 0 0 1 14.8 0Z"/></symbol><symbol id="i-loop" viewBox="0 0 24 24"><path d="M16 2l3.5 3.5L16 9M19.5 5.5H7a4 4 0 0 0-4 4V12m5 10-3.5-3.5L8 15m-3.5 3.5H17a4 4 0 0 0 4-4V12"/></symbol><symbol id="i-one" viewBox="0 0 24 24"><path d="M17 2l3.5 3.5L17 9M20.5 5.5H7a4 4 0 0 0-4 4V12m4 10-3.5-3.5L7 15m-3.5 3.5H17a4 4 0 0 0 4-4V12M10.8 10.7l1.8-1.6v5.8"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 5.5h2.5c5.8 0 7.5 13 13 13H21m-3-3 3 3-3 3M3 18.5h2.5q2.5 0 4.2-3M14.4 8.5q2.1-3 4.1-3H21m-3-3 3 3-3 3"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M13 16v-5l3 .8M13 16a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M3 3l18 18M6.5 7A6.2 6.2 0 0 0 5 10a4.5 4.5 0 0 0 .5 9H16m5-2a5 5 0 0 0-3.4-8.5A6.5 6.5 0 0 0 9 4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10v1a7 7 0 1 0 14 0v-1M12 18v4M9 22h6"/></symbol><symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 6h5m5 0h8M3 18h5m5 0h8M3 12h11m5 0h2M8 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M8 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></symbol><symbol id="i-silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.1a1 1 0 0 1 1.5-.85L20.1 11a1.18 1.18 0 0 1 0 2L7.5 20.75A1 1 0 0 1 6 19.9Z" fill="currentColor" style="stroke-width:1.4"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M5.5 4h4v16h-4zM14.5 4h4v16h-4z" fill="currentColor" style="stroke-width:1.4"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M4 5h1.7v14H4zM19 5l-11 7 11 7z" fill="currentColor" style="stroke-width:1.4"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M20 5h-1.7v14H20zM5 5l11 7-11 7z" fill="currentColor" style="stroke-width:1.4"/></symbol><symbol id="i-person" viewBox="0 0 24 24"><path d="M15.9 7.3a3.9 3.9 0 1 1-7.8 0 3.9 3.9 0 0 1 7.8 0M4.6 20v-1.6c0-3.1 3.2-5 7.4-5s7.4 1.9 7.4 5V20"/></symbol><symbol id="i-chain" viewBox="0 0 24 24"><path d="M10 13.5a4.5 4.5 0 0 0 6.4 0l3.3-3.3a4.5 4.5 0 1 0-6.4-6.4l-1.8 1.8M14 10.5a4.5 4.5 0 0 0-6.4 0l-3.3 3.3a4.5 4.5 0 0 0 6.4 6.4l1.8-1.8"/></symbol><symbol id="i-world" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2c5 4.8 5 15.2 0 20-5-4.8-5-15.2 0-20"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17V6l12-3v11M9 17a3.3 2.8 0 1 1-6.6 0 3.3 2.8 0 1 1 6.6 0M21 14a3.3 2.8 0 1 1-6.6 0 3.3 2.8 0 1 1 6.6 0"/></symbol><symbol id="i-retry" viewBox="0 0 24 24"><path d="M3.3 7A9.5 9.5 0 1 1 2.5 14M3 2v6h6"/></symbol></svg>
 <div id="sky" aria-hidden="true"></div>
 <div class="shell">
 <header>
   <div class="brand"><svg aria-hidden="true" viewBox="0 0 42 38" class="mark"><g fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" transform="skewX(-11)"><path d="M8 16v9m8-17v23M24 4v30M32 11v16M40 16v6"/></g></svg><b>FEP <span>Music</span></b></div>
-  <span class="mode"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg> Локальная музыка</span>
-  <button id="apps" aria-label="Скачать приложение" title="Скачать приложение" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg><span>Скачать</span></button>
-  <button type="button" class="primary" id="add"><svg class="ico" aria-hidden="true"><use href="#i-add"/></svg> Добавить <span>музыку</span></button>
+  <button id="apps" aria-label="Приложения" title="Приложения" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg><span>Приложения</span></button>
+  <button id="account" class="primary" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-person"/></svg><span>Войти</span></button>
+  <button type="button" id="add" title="Добавить музыку с устройства" aria-label="Добавить музыку с устройства"><svg class="ico" aria-hidden="true"><use href="#i-add"/></svg> <span>Свои файлы</span></button>
   <input id="files" type="file" accept="audio/*,.mp3,.ogg,.flac,.wav,.aac,.m4a,.weba,.opus,.aiff" multiple hidden>
 </header>
 <noscript>Для воспроизведения музыки включи JavaScript в браузере.</noscript>
 <main>
 <section class="deck panel" aria-label="Плеер">
-  <div class="artBox"><div class="art" id="cover"></div></div>
+  <div class="artBox"><div class="art" id="cover"></div><div id="widget" hidden></div></div>
   <div class="playingInfo">
     <div class="trackInfo"><h1 id="now">После заката</h1><p id="who">FEP mods</p></div>
     <button class="heart" id="star" aria-label="В избранное" title="В избранное" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button>
   </div>
+  <div id="sourceLine" hidden><span id="format"></span><a id="origin" target="_blank" rel="noopener noreferrer"></a></div>
+  <div class="between" id="nowTools" hidden><button id="copySong">Скопировать ссылку</button><button id="rejectSong" hidden>Не рекомендовать</button></div><div id="playInfo" role="status" hidden></div>
   <div class="transport">
     <input id="scrub" aria-label="Перемотка" type="range" min="0" max="60" step=".01" value="0">
     <div class="times"><span id="elapsed">0:00</span><span id="length">1:00</span></div>
@@ -50,16 +53,27 @@
   </div>
 </section>
 <section class="library panel" aria-label="Медиатека">
-  <div class="head"><h2>Медиатека</h2><span id="counter"></span></div>
-  <div class="search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="query" type="search" enterkeyhint="search" aria-label="Искать по трекам и исполнителям" placeholder="Трек или исполнитель" autocomplete="off"><kbd>Ctrl K</kbd></div>
+  <div class="head"><h2 id="libraryName">Поиск музыки</h2><button id="getLink" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-chain"/></svg> Перенести</button></div>
+  <div id="waveBanner"><svg class="ribbons" aria-hidden="true" viewBox="0 0 310 114" preserveAspectRatio="none"><defs><linearGradient id="tint"><stop stop-color="#f8a26b" stop-opacity="0"/><stop offset=".46" stop-color="#ffb174"/><stop offset=".76" stop-color="#ff8892"/><stop offset="1" stop-color="#ad8bfa"/></linearGradient></defs><g stroke="url(#tint)" stroke-width=".92" fill="none"><path d="M-10 45.0 C40 20 56 140.0 110 51.0 S165 -44.0 208 37.0 S265 92.0 330 36.0"/><path d="M-10 46.6 C40 22 56 134.8 110 52.25 S165 -39.8 208 38.3 S265 87.3 330 38.7"/><path d="M-10 48.2 C40 24 56 129.6 110 53.5 S165 -35.6 208 39.6 S265 82.6 330 41.4"/><path d="M-10 49.8 C40 26 56 124.4 110 54.75 S165 -31.4 208 40.9 S265 77.9 330 44.1"/><path d="M-10 51.4 C40 28 56 119.2 110 56.0 S165 -27.2 208 42.2 S265 73.2 330 46.8"/><path d="M-10 53.0 C40 30 56 114.0 110 57.25 S165 -23.0 208 43.5 S265 68.5 330 49.5"/><path d="M-10 54.6 C40 32 56 108.8 110 58.5 S165 -18.799999999999997 208 44.8 S265 63.8 330 52.2"/><path d="M-10 56.2 C40 34 56 103.6 110 59.75 S165 -14.599999999999998 208 46.1 S265 59.1 330 54.900000000000006"/><path d="M-10 57.8 C40 36 56 98.4 110 61.0 S165 -10.399999999999999 208 47.4 S265 54.4 330 57.6"/><path d="M-10 59.4 C40 38 56 93.19999999999999 110 62.25 S165 -6.199999999999996 208 48.7 S265 49.699999999999996 330 60.3"/><path d="M-10 61.0 C40 40 56 88.0 110 63.5 S165 -2.0 208 50.0 S265 45.0 330 63.0"/><path d="M-10 62.6 C40 42 56 82.8 110 64.75 S165 2.200000000000003 208 51.3 S265 40.3 330 65.7"/><path d="M-10 64.2 C40 44 56 77.6 110 66.0 S165 6.400000000000006 208 52.6 S265 35.599999999999994 330 68.4"/><path d="M-10 65.8 C40 46 56 72.39999999999999 110 67.25 S165 10.600000000000001 208 53.900000000000006 S265 30.9 330 71.1"/><path d="M-10 67.4 C40 48 56 67.2 110 68.5 S165 14.800000000000004 208 55.2 S265 26.200000000000003 330 73.80000000000001"/><path d="M-10 69.0 C40 50 56 62.0 110 69.75 S165 19.0 208 56.5 S265 21.5 330 76.5"/><path d="M-10 70.6 C40 52 56 56.8 110 71.0 S165 23.200000000000003 208 57.8 S265 16.799999999999997 330 79.2"/><path d="M-10 72.2 C40 54 56 51.599999999999994 110 72.25 S165 27.400000000000006 208 59.1 S265 12.099999999999994 330 81.9"/><path d="M-10 73.8 C40 56 56 46.39999999999999 110 73.5 S165 31.60000000000001 208 60.400000000000006 S265 7.3999999999999915 330 84.6"/><path d="M-10 75.4 C40 58 56 41.2 110 74.75 S165 35.8 208 61.7 S265 2.700000000000003 330 87.30000000000001"/><path d="M-10 77.0 C40 60 56 36.0 110 76.0 S165 40.0 208 63.0 S265 -2.0 330 90.0"/><path d="M-10 78.6 C40 62 56 30.799999999999997 110 77.25 S165 44.2 208 64.3 S265 -6.700000000000003 330 92.7"/><path d="M-10 80.2 C40 64 56 25.599999999999994 110 78.5 S165 48.400000000000006 208 65.6 S265 -11.400000000000006 330 95.4"/><path d="M-10 81.80000000000001 C40 66 56 20.39999999999999 110 79.75 S165 52.60000000000001 208 66.9 S265 -16.10000000000001 330 98.1"/></g></svg><button id="waveStart"><span class="waveIcon"><svg class="ico"><use href="#i-play"/></svg></span><span><b>Мой поток</b><small id="waveCaption">Подборка для тебя</small></span></button><button id="waveSetup" title="Настройки потока" aria-label="Настроить поток"><svg class="ico"><use href="#i-tune"/></svg></button></div>
+  <div class="search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="query" type="search" enterkeyhint="search" aria-label="Искать по трекам и исполнителям" placeholder="Трек, исполнитель или ссылка" maxlength="400" autocomplete="off"><button id="find">Найти</button></div>
   <nav aria-label="Разделы медиатеки">
-    <button data-tab="music" aria-pressed="true">Музыка</button>
+    <button data-tab="online" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-world"/></svg> Каталог</button>
     <button data-tab="favorites" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg> Избранное</button>
+    <button data-tab="lists" aria-pressed="false">Плейлисты</button><button data-tab="music" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg> Мои</button>
     <button data-tab="voice" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg> Джарвис</button>
   </nav>
-  <div id="list"></div>
+  <div id="shelves" hidden><div id="shelfButtons"></div><div class="between" id="listActions" hidden><button id="runList">▶ Слушать</button><button id="waveForList">Поток</button><button id="shareList">Копировать</button><button id="deleteList">Удалить</button></div><div id="shelfStatus" role="status"></div></div>
+<div id="waveControls" hidden><div class="between"><label for="seed">На основе</label><select id="seed" aria-label="Основа потока"><option value="">Избранное</option></select></div>
+<div id="flavors"><button data-flavor="match" aria-pressed="true">Похожие</button><button data-flavor="new">Открытия</button><button data-flavor="slow">Спокойнее</button><button data-flavor="fast">Бодрее</button></div>
+<div class="between"><span id="waveNote" role="status"></span><button id="refreshWave">↻ Обновить</button></div></div>
+<div id="scopes"><button data-scope="all" aria-pressed="true">Все</button><button data-scope="audius">Целиком</button><button data-scope="deezer">Фрагменты</button></div>
+  <div class="between" id="quickImport" hidden><button id="fromLikes">Собрать плейлист</button><button id="copyLikes">Копировать список</button></div><div id="cloudNotice" hidden></div>
+  <div class="resultHead"><h3 id="resultsLabel">Сейчас слушают</h3><span id="counter"></span></div>
+  <div id="list" aria-label="Список треков"></div>
+  <div id="statusLine" role="status" hidden></div>
+  <div id="also" hidden><span>Ещё искать в</span><a href="https://open.spotify.com" id="spFind" rel="noopener noreferrer" target="_blank">Spotify</a><a href="https://soundcloud.com" id="scFind" rel="noopener noreferrer" target="_blank">SoundCloud</a></div>
   <div id="voiceHelp" hidden>Две записи с одной репликой для сравнения голосов. В музыкальную очередь они не попадают.</div>
-  <div class="foot">
+  <div class="foot" hidden><button id="showVoice">Голосовые пробы · Джарвис</button>
     <button id="drop" type="button">
       <span class="fileicon"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg></span>
       <span class="droptext"><strong class="wide">Перетащи музыку сюда</strong><strong class="small">Выбрать файлы</strong><small>MP3, WAV, FLAC, M4A, OGG</small></span><svg class="ico" aria-hidden="true"><use href="#i-add"/></svg>
@@ -71,14 +85,14 @@
   </div>
 </section>
 </main>
-<footer><span>FEP mods · 0.1.0</span><button id="downloadText" aria-haspopup="dialog">Скачать плеер</button><span><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg> Музыка остаётся на устройстве</span></footer>
+<footer><span>FEP mods · 0.3.0</span><button id="downloadText" aria-haspopup="dialog">Приложения</button><button id="privacyButton">О данных</button></footer>
 </div>
 <aside id="mini" hidden aria-label="Мини-плеер"><button id="back" title="К плееру"><span class="thumb"></span><span id="miniName"></span></button><button id="miniPlay" aria-label="Воспроизвести"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button><button id="miniNext" aria-label="Дальше"><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button></aside>
 <div id="message" role="status" aria-live="polite"></div>
 <div id="drag" hidden><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg> Отпусти, чтобы добавить музыку</div>
 <dialog id="settings" aria-labelledby="settingTitle">
   <div class="head"><h2 id="settingTitle">Настройки звука</h2><button id="close" title="Закрыть" aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-  <h3>Эквалайзер</h3>
+  <p id="onlineEQ" hidden>Во время онлайн-прослушивания доступна скорость. Эквалайзер работает для музыки с устройства.</p><h3 id="eqTitle">Эквалайзер</h3>
   <div id="presets"></div>
   <div id="bands"></div>
   <h3>Скорость</h3>
@@ -86,11 +100,11 @@
   <div class="dialogFoot"><button id="reset">Сбросить</button><button class="primary" id="done">Готово</button></div>
 </dialog>
 <dialog id="downloads" aria-labelledby="downloadName">
-  <div class="head"><div><div class="badge">FEP MUSIC · 0.1.0</div><h2 id="downloadName">Скачать плеер</h2></div>
+  <div class="head"><div><div class="badge">FEP MUSIC · 0.3.0</div><h2 id="downloadName">Приложения</h2></div>
     <button id="dismiss" aria-label="Закрыть" autofocus><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
-  <p>Обе версии работают без подключения к сети. Выбирай музыку с устройства и настраивай звук под себя.</p>
-  <a class="getApp" href="downloads/FEP-Music-0.1.0.apk" download>
+  <p>«Мой поток», перенос плейлистов и личная медиатека. На ПК установи сайт через меню Chrome или Edge.</p>
+  <a class="getApp" id="getAndroid" href="https://fep-music-online.woodsypansy256.chatgpt.site/FEP-Music-0.3.0.apk" download><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg><span><strong>Android · FEP Music 0.3.0</strong><small>Android 8 и новее · APK · Онлайн-плеер</small></span><b>↓</b></a><button id="install" class="primary" hidden>Установить веб-приложение</button><h3>Офлайн-плеер 0.1.0</h3><small>В этих сборках доступны только локальные файлы и демотреки.</small><a class="getApp" href="downloads/FEP-Music-0.1.0.apk" download>
    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18.5h4"/></svg>
    <span><strong>Android</strong><small>Android 8 и новее · APK · 2,3 МБ</small></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg>
   </a>
@@ -99,9 +113,71 @@
    <span><strong>Windows</strong><small>Windows 10 и 11 · x64 · EXE · 2,7 МБ</small></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg>
   </a>
   <a class="integrity" href="downloads/SHA256SUMS.txt" download>Контрольные суммы SHA-256</a>
-  <small class="note">Тестовые сборки от FEP mods. Для окна плеера в Windows нужен WebView2. Установщик EXE без цифровой подписи. Медиатека хранится отдельно в каждой версии.</small>
+  <small class="note">Для Windows нужен WebView2. EXE без подписи издателя. Свою музыку добавляй только из доверенных источников.</small>
 </dialog>
 
+<dialog id="links" aria-labelledby="linksTitle">
+ <div class="head"><h2 id="linksTitle">Перенос музыки</h2><button data-close="links" aria-label="Закрыть">✕</button></div>
+ <p>Вставь ссылку или список песен. Каждая строка — отдельный трек.</p>
+ <textarea id="incoming" maxlength="40000" rows="4" placeholder="Исполнитель — название&#10;https://open.spotify.com/track/…" aria-label="Ссылки или названия песен"></textarea>
+ <div class="between"><button id="uploadList">↑ Выбрать файл</button><small>CSV, JSON, TXT, M3U</small></div>
+ <input type="file" id="listFile" accept=".csv,.txt,.json,.m3u,.m3u8,text/plain,text/csv,application/json" hidden>
+ <small id="importHint">До 100 треков. Поддерживаются открытые плейлисты Audius и Deezer, альбомы Apple Music. Ссылка Spotify или SoundCloud откроется в официальном плеере. Для отдельных треков из плейлиста используй экспорт или список названий.</small>
+ <button class="primary" id="parseList">Проверить треки</button>
+ <div id="importStatus" role="status" hidden></div>
+ <div id="previewPart" hidden>
+  <div class="between"><b>Добавить в плейлист</b><button id="selectTracks">Снять выбор</button></div>
+  <div id="choices"></div>
+  <label for="mixName">Название плейлиста</label>
+  <input id="mixName" maxlength="64" placeholder="Моя подборка" autocomplete="off">
+  <button class="primary" id="saveList">Сохранить</button>
+  <small id="whereSaved"></small>
+ </div>
+</dialog>
+
+<dialog id="notice" aria-labelledby="infoTitle"><div class="head"><h2 id="infoTitle">О музыке и данных</h2><button data-close="notice" aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<p>Audius даёт полные треки, открытые авторами. Deezer и Apple Music дают послушать фрагменты. Apple Music открывается во встроенном плеере. Для Spotify и SoundCloud поддерживаются публичные ссылки и официальные плееры.</p>
+<p>Поисковые запросы отправляются музыкальным сервисам. Для обычного входа браузер вычисляет хеш логина и ключ на основе пароля. На сервере сохраняются хеш логина и данные для проверки ключа. Если привязка доступна, для отправки кода адрес передаётся в Brevo. В профиле сохраняются маска и хеш подтверждённого адреса. При импорте отправляются ссылки и названия треков. Для подбора музыки используются исполнители и жанры. После входа на сервере хранятся плейлисты, исключения из потока и список избранного с названиями, обложками и источниками. Треки с устройства остаются на нём. Гостевое избранное хранится в браузере отдельно.</p>
+<p>Вход действует до перезагрузки или закрытия страницы, максимум сутки. Войти повторно можно под тем же логином. Удалить профиль вместе с лайками можно из окна аккаунта.</p><small>Чтобы удалить запись из избранного, нажми на закрашенное сердце. Перед передачей устройства другому человеку выйди из аккаунта.</small></dialog>
+<dialog id="auth" aria-labelledby="accountTitle">
+<div class="head"><h2 id="accountTitle">Мой аккаунт</h2><button data-close="auth" aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<section id="signedOut">
+  <p>Сохраняй любимые треки и слушай их с любого устройства.</p>
+  <div class="switcher"><button data-auth="login" aria-pressed="true">Вход</button><button data-auth="register" aria-pressed="false">Регистрация</button></div>
+  <form id="accountForm" method="post">
+    <label for="username">Логин или почта</label><input id="username" name="username" placeholder="Например, musicfan" autocomplete="username" autocorrect="off" autocapitalize="off" spellcheck="false" minlength="3" maxlength="120" required>
+    <label for="secret">Пароль</label><div class="pwd"><input id="secret" type="password" placeholder="Твой пароль" autocomplete="current-password" maxlength="128" required><button type="button" id="reveal">Показать</button></div>
+    <div id="confirmBox" hidden><label for="confirm">Повтори пароль</label><input type="password" id="confirm" autocomplete="new-password" maxlength="128">
+    <small>Запомни логин и пароль. Привязка почты настраивается в профиле. Восстановление по письму пока недоступно.</small></div>
+    <button id="submitLogin" class="primary" type="submit">Войти</button>
+  </form>
+  <div id="social" hidden><div class="divider">или</div><div id="googleButton"></div><small id="googleInfo">Первый вход через Google создаст отдельный профиль с пустым избранным.</small></div>
+</section>
+<section id="signedIn" hidden>
+  <div class="profileStrip"><div id="monogram"></div><div><b id="userLabel"></b><small id="stats"></small></div></div>
+  <button id="openLikes" class="primary">Открыть избранное</button>
+  <p>Онлайн-треки и записи FEP синхронизируются. Файлы с устройства остаются только здесь.</p>
+  <section id="mailBox">
+<div class="between"><b>Почта</b><span id="verified"></span></div>
+<form id="mailForm" hidden>
+  <label for="mailAddress">Адрес для привязки</label>
+  <input type="email" placeholder="your@email.com" id="mailAddress" autocomplete="email" maxlength="254" required>
+  <button type="submit" id="askCode">Получить код</button>
+</form>
+<form id="verifyForm" hidden>
+ <label for="mailCode">6 цифр из письма</label>
+ <input id="mailCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+ <button id="verifyBtn" type="submit">Подтвердить</button>
+</form>
+<small id="mailStatus" role="status"></small>
+</section>
+
+<button id="logout">Выйти из аккаунта</button><button id="erase">Удалить профиль</button>
+  <div id="eraseConfirm" hidden><p>Удалить профиль и все его лайки без возможности восстановления?</p><button id="eraseNo">Отмена</button><button id="eraseYes">Да, удалить</button></div>
+</section>
+<div id="loginStatus" role="status" hidden></div></dialog>
+
+<audio id="streamAudio" preload="none"></audio>
 <audio id="audio" preload="metadata"></audio>
 <script src="music.js"></script>
 </body></html>

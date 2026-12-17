@@ -3,7 +3,7 @@
   "short_name": "FEP Music",
   "id": "./",
   "lang": "ru",
-  "description": "Музыка с устройства, поиск по медиатеке и эквалайзер от FEP mods.",
+  "description": "Твой поток, любимая музыка и перенос плейлистов в FEP Music.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -22,5 +22,14 @@
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "shared",
+      "url": "link"
+    }
+  }
 }
