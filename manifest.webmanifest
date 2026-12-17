@@ -1,0 +1,26 @@
+{
+  "name": "FEP Music",
+  "short_name": "FEP Music",
+  "id": "./",
+  "lang": "ru",
+  "description": "Музыка с устройства, поиск по медиатеке и эквалайзер от FEP mods.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#131317",
+  "background_color": "#131317",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
