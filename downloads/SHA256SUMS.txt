@@ -1,0 +1,2 @@
+ebfaa980e2eecfcf52765759ce67068c85e5fef8416c19e0ea1cdae1cfdcbf85  FEP-Music-0.1.0.apk
+3dd12f974d82dff366acea656525324536e396d5c217a2efe6014461acfd9195  FEP-Music-Setup-0.1.0-x64.exe
