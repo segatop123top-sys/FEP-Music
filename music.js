@@ -69,7 +69,7 @@ let noticeTimer;
 function notify(s){clearTimeout(noticeTimer);$('message').textContent=s;$('message').classList.add('show');noticeTimer=setTimeout(()=>{$('message').classList.remove('show');$('message').textContent=''},3650)}
 let st={};
 try{st=JSON.parse(localStorage.getItem('fep-music-01'))||{}}catch{}
-const mobileApp=location.pathname.startsWith('/android-app-040/');
+const mobileApp=location.pathname.startsWith('/android-app-041/');
 const API=location.hostname==='segatop123top-sys.github.io'?'https://fep-music-online.woodsypansy256.chatgpt.site':'';
 const providers={apple:'Apple Music',audius:'Audius',deezer:'Deezer',spotify:'Spotify',soundcloud:'SoundCloud'};
 const remote=t=>!!t&&Object.hasOwn(providers,t.source);
@@ -129,6 +129,7 @@ function heart(el,t){
  label(el,(on?'Убрать из избранного':'В избранное')+' · '+t.title);
 }
 function refreshStars(){
+ if(ready04)lyricScreen.sync();
  $('star').hidden=!!profile&&!!cur.local;heart($('star'),cur);render();
  $('stats').textContent=plural(cloud.size,['трек','трека','треков'])+' в аккаунте';
 }
@@ -964,6 +965,7 @@ function updateMedia(){
  }catch{}
 }
 function showTrack(){
+ if(ready04)lyricScreen.sync();
  $('now').textContent=cur.title;$('who').textContent=cur.artist;$('now').title=cur.title;
  $('miniName').textContent=cur.title;
  document.documentElement.style.setProperty('--accent',cur.accent);
@@ -1102,7 +1104,7 @@ function switchAudio(t,autoplay){
    const f=tag('iframe');f.title=t.title+' · '+providers[t.source];
    f.src=t.source==='apple'?t.url.replace('https://music.apple.com/','https://embed.music.apple.com/'):t.source==='spotify'?t.url.replace('open.spotify.com/','open.spotify.com/embed/'):'https://w.soundcloud.com/player/?url='+encodeURIComponent(t.url)+'&auto_play=false&color=%23ff944e&visual=true';
    f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin';
-   $('widget').append(f);showTrack();toDeck();return true;
+   $('widget').append(f);showTrack();if(!$('lyricView').open)toDeck();return true;
  }
  return false;
 }
@@ -1585,41 +1587,8 @@ function start04(){
  if(location.hash==='#download')showDownload();
 }
 
-// Local, user-supplied LRC or plain text, isolated from account synchronization.
-function lyrics04(){
- const track=cur,el=section04('Текст песни'),title=tag('b','',track.artist+' — '+track.title);
- const key='fep-lrc-04:'+track.id,rows=tag('div','words04'),file=tag('input');
- const info=tag('p','muted','Добавь свой TXT или LRC с временными метками. Текст останется на этом устройстве.');
- file.type='file';file.accept='.txt,.lrc,text/plain';file.hidden=true;
- const clear=makeBtn('Убрать текст',()=>{try{localStorage.removeItem(key)}catch{}paint('')},'link04');
- el.append(title,rows,info,makeBtn('Выбрать LRC или TXT',()=>file.click(),'pill04 light','file'),file,clear);
- let timeline=[],focus=-1;
- function paint(raw){
-   rows.replaceChildren();timeline=[];focus=-1;clear.hidden=!raw;rows.hidden=!raw;info.hidden=!!raw;
-   for(const line of raw.split(/\r?\n/).slice(0,2000)){
-     const marks=[...line.matchAll(/\[(\d{1,3}):(\d{1,2}(?:\.\d+)?)\]/g)],s=line.replace(/(\[\d{1,3}:\d{1,2}(?:\.\d+)?\])+/g,'').trim();
-     if(!s)continue;
-     if(!marks.length){rows.append(tag('p','',s));continue}
-     for(const m of marks){const at=Number(m[1])*60+Number(m[2]);timeline.push({at,text:s})}
-   }
-   timeline.sort((a,b)=>a.at-b.at);for(const l of timeline){const b=makeBtn(l.text,()=>{if(cur===track&&!widget(cur))jump(l.at)},'word04');l.node=b;rows.append(b)}
- }
- try{paint(localStorage.getItem(key)||'')}catch{paint('')}
- file.onchange=async()=>{
-  const f=file.files?.[0];if(!f)return;
-  try{if(f.size>170000)throw Error('big');const str=(await f.text()).trim();if(!str||str.includes('\0'))throw Error('empty');localStorage.setItem(key,str);paint(str)}
-  catch{tell('subInfo','Нужен текстовый файл UTF-8 до 170 КБ и свободное место на устройстве.')}
- };
- const clock=setInterval(()=>{
-  if(!rows.isConnected||!$('sub04').open){clearInterval(clock);return}
-  if(cur!==track){clearInterval(clock);tell('subInfo','Трек изменился. Открой текст снова.');return}
-  if(!timeline.length||widget(cur))return;
-  let idx=timeline.findIndex(x=>x.at>audio.currentTime);if(idx<0)idx=timeline.length;idx--;
-  if(focus===idx)return;
-  timeline[focus]?.node.classList.remove('lit');focus=idx;
-  const node=timeline[idx]?.node;if(!node)return;node.classList.add('lit');rows.scrollTo({top:node.offsetTop-rows.clientHeight/3,behavior:st.still?'auto':'smooth'})
- },300)
-}
+const lyricScreen = initLyrics();
+function lyrics04(){lyricScreen.open()}
 
 let playTime=0,localPlays=0,listenSec=0,sessionPlays=0,sincePlay=0,recentBeat=Date.now();
 const colorway=['#8c72ef','#e16747','#4b9e8d','#496fdf','#d66cab','#86858a'];
@@ -1669,7 +1638,7 @@ const settingData=[
  ]],
  ['Приложение',[
   ['Скачать приложение','store',showDownload],
-  ['О программе','info',()=>{const el=section04('О программе');el.append(tag('h3','','FEP Music · 0.4.0'),tag('p','muted','Музыкальный плеер от FEP mods. При использовании материалов проекта просим сохранить упоминание автора.'),makeBtn('Голосовые пробы',()=>{dismiss04();setTab('voice')},'pill04','mic'));const link=tag('a','link04','Исходный код на GitHub');link.href='https://github.com/segatop123top-sys/FEP-Music';link.rel='noopener noreferrer';link.target='_blank';el.append(link)}]
+  ['О программе','info',()=>{const el=section04('О программе');el.append(tag('h3','','FEP Music · 0.4.1'),tag('p','muted','Музыкальный плеер от FEP mods. При использовании материалов проекта просим сохранить упоминание автора.'),makeBtn('Голосовые пробы',()=>{dismiss04();setTab('voice')},'pill04','mic'));const link=tag('a','link04','Исходный код на GitHub');link.href='https://github.com/segatop123top-sys/FEP-Music';link.rel='noopener noreferrer';link.target='_blank';el.append(link)}]
  ]]
 ];
 function lookSettings(menu){

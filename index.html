@@ -6,13 +6,14 @@
 <meta name="theme-color" content="#070708">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self'; media-src 'self' blob: data: https:; img-src 'self' data: blob: https:; connect-src 'self' https://api.audius.co https://fep-music-online.woodsypansy256.chatgpt.site https://open.spotify.com https://soundcloud.com https://itunes.apple.com https://accounts.google.com; frame-src https://accounts.google.com https://open.spotify.com https://w.soundcloud.com https://embed.music.apple.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self'; media-src 'self' blob: data: https:; img-src 'self' data: blob: https:; connect-src 'self' https://lrclib.net https://api.audius.co https://fep-music-online.woodsypansy256.chatgpt.site https://open.spotify.com https://soundcloud.com https://itunes.apple.com https://accounts.google.com; frame-src https://accounts.google.com https://open.spotify.com https://w.soundcloud.com https://embed.music.apple.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>FEP Music</title>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="FEP Music от FEP mods. Находи треки онлайн, слушай свою музыку и сохраняй избранное. Открывай ссылки из Spotify и SoundCloud.">
 <link rel="stylesheet" href="music.css">
+<link rel="stylesheet" href="lyrics.css">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.7 5.85a5.46 5.46 0 0 0-7.72 0L12 6.85l-1-1a5.46 5.46 0 0 0-7.72 7.72L12 22l8.7-8.43a5.45 5.45 0 0 0 0-7.72Z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M20.8 20.8l-4.9-4.9M18 10.6a7.4 7.4 0 1 1-14.8 0 7.4 7.4 0 0 1 14.8 0Z"/></symbol><symbol id="i-loop" viewBox="0 0 24 24"><path d="M16 2l3.5 3.5L16 9M19.5 5.5H7a4 4 0 0 0-4 4V12m5 10-3.5-3.5L8 15m-3.5 3.5H17a4 4 0 0 0 4-4V12"/></symbol><symbol id="i-one" viewBox="0 0 24 24"><path d="M17 2l3.5 3.5L17 9M20.5 5.5H7a4 4 0 0 0-4 4V12m4 10-3.5-3.5L7 15m-3.5 3.5H17a4 4 0 0 0 4-4V12M10.8 10.7l1.8-1.6v5.8"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 5.5h2.5c5.8 0 7.5 13 13 13H21m-3-3 3 3-3 3M3 18.5h2.5q2.5 0 4.2-3M14.4 8.5q2.1-3 4.1-3H21m-3-3 3 3-3 3"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M13 16v-5l3 .8M13 16a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M3 3l18 18M6.5 7A6.2 6.2 0 0 0 5 10a4.5 4.5 0 0 0 .5 9H16m5-2a5 5 0 0 0-3.4-8.5A6.5 6.5 0 0 0 9 4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10v1a7 7 0 1 0 14 0v-1M12 18v4M9 22h6"/></symbol><symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 6h5m5 0h8M3 18h5m5 0h8M3 12h11m5 0h2M8 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M8 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></symbol><symbol id="i-silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.1a1 1 0 0 1 1.5-.85L20.1 11a1.18 1.18 0 0 1 0 2L7.5 20.75A1 1 0 0 1 6 19.9Z" fill="currentColor" style="stroke-width:1.4"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M5.5 4h4v16h-4zM14.5 4h4v16h-4z" fill="currentColor" style="stroke-width:1.4"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M4 5h1.7v14H4zM19 5l-11 7 11 7z" fill="currentColor" style="stroke-width:1.4"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M20 5h-1.7v14H20zM5 5l11 7-11 7z" fill="currentColor" style="stroke-width:1.4"/></symbol><symbol id="i-person" viewBox="0 0 24 24"><path d="M15.9 7.3a3.9 3.9 0 1 1-7.8 0 3.9 3.9 0 0 1 7.8 0M4.6 20v-1.6c0-3.1 3.2-5 7.4-5s7.4 1.9 7.4 5V20"/></symbol><symbol id="i-chain" viewBox="0 0 24 24"><path d="M10 13.5a4.5 4.5 0 0 0 6.4 0l3.3-3.3a4.5 4.5 0 1 0-6.4-6.4l-1.8 1.8M14 10.5a4.5 4.5 0 0 0-6.4 0l-3.3 3.3a4.5 4.5 0 0 0 6.4 6.4l1.8-1.8"/></symbol><symbol id="i-world" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2c5 4.8 5 15.2 0 20-5-4.8-5-15.2 0-20"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17V6l12-3v11M9 17a3.3 2.8 0 1 1-6.6 0 3.3 2.8 0 1 1 6.6 0M21 14a3.3 2.8 0 1 1-6.6 0 3.3 2.8 0 1 1 6.6 0"/></symbol><symbol id="i-retry" viewBox="0 0 24 24"><path d="M3.3 7A9.5 9.5 0 1 1 2.5 14M3 2v6h6"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.1 12 2l9 8.1V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></symbol><symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 5.8a6.2 6.2 0 0 0-6.2 6.2M12 18.2a6.2 6.2 0 0 0 6.2-6.2"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M1.5 20c0-4 3.5-6 7.5-6s7.5 2 7.5 6ZM16 4.5a3.7 3.7 0 0 1 0 7.2M18 14a6 6 0 0 1 4.5 6H20"/></symbol><symbol id="i-swipe" viewBox="0 0 24 24"><path d="m7 8 5-5 5 5M7 16l5 5 5-5"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 14v6h18v-6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.4 2 .9 2.2-1.1 2.5 3.6-1.7 1.8.4 2.4-.4 2.2 1.7 2-2.5 3.6-2.2-1.1-2 .9L14 22h-4l-.6-2.4-2-.9-2.2 1.1-2.5-3.6 1.7-2L4 12l.4-2.4-1.7-1.8 2.5-3.6 2.2 1.1 2-.9Z"/><circle cx="12" cy="12" r="3.3"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></symbol><symbol id="i-update" viewBox="0 0 24 24"><path d="M20 5v5h-5M4 19v-5h5M4.6 9a7.8 7.8 0 0 1 14.7-.7M4.7 15.7A7.8 7.8 0 0 0 19.4 15"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.6a9 9 0 0 1-12 8.5L3 21l1-5.3A9 9 0 1 1 21 11.6Z"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 1 9-9c0 3-2.5 3.5-5 3.5-2 0-2 1.5-1.3 2.5.8 1.5-.3 3-2.7 3Z"/><path stroke-width="3" d="M7 12h.01M10 7.5h.01m5 1h.01"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-headset" viewBox="0 0 24 24"><path d="M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v7H5a2 2 0 0 1-2-2Zm18 0h-4v7h2a2 2 0 0 0 2-2Z"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M13.5 14.5 6 22H2v-4l7.5-7.5A6.5 6.5 0 1 1 13.5 14.5ZM16 8h.1"/></symbol><symbol id="i-lines" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol><symbol id="i-square" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><rect x="8" y="8" width="8" height="8" rx="2"/></symbol></svg>
@@ -112,7 +113,7 @@
   </div>
 </section>
 </main>
-<footer><span>FEP mods · 0.4.0</span><button id="downloadText" aria-haspopup="dialog">Приложения</button><button id="privacyButton">О данных</button></footer>
+<footer><span>FEP mods · 0.4.1</span><button id="downloadText" aria-haspopup="dialog">Приложения</button><button id="privacyButton">О данных</button></footer>
 </div>
 <nav id="island" aria-label="Меню FEP Music"><div>
  <button data-go="start" aria-label="Главная"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span>Главная</span></button>
@@ -165,11 +166,11 @@
   <div class="dialogFoot"><button id="reset">Сбросить</button><button class="primary" id="done">Готово</button></div>
 </dialog>
 <dialog id="downloads" aria-labelledby="downloadName">
-  <div class="head"><div><div class="badge">FEP MUSIC · 0.4.0</div><h2 id="downloadName">Приложения</h2></div>
+  <div class="head"><div><div class="badge">FEP MUSIC · 0.4.1</div><h2 id="downloadName">Приложения</h2></div>
     <button id="dismiss" aria-label="Закрыть" autofocus><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
   <p>«Мой поток», перенос плейлистов и личная медиатека. На ПК установи сайт через меню Chrome или Edge.</p>
-  <a class="getApp" id="getAndroid" href="https://fep-music-online.woodsypansy256.chatgpt.site/FEP-Music-0.4.0.apk" download><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg><span><strong>Android · FEP Music 0.4.0</strong><small>Android 8 и новее · APK · Онлайн-плеер</small></span><svg class="ico" aria-hidden="true"><use href="#i-store"/></svg></a><button id="install" class="primary" hidden>Установить веб-приложение</button><h3>Офлайн-плеер 0.1.0</h3><small>В этих сборках доступны только локальные файлы и демотреки.</small><a class="getApp" href="downloads/FEP-Music-0.1.0.apk" download>
+  <a class="getApp" id="getAndroid" href="https://fep-music-online.woodsypansy256.chatgpt.site/FEP-Music-0.4.1.apk" download><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg><span><strong>Android · FEP Music 0.4.1</strong><small>Android 8 и новее · APK · Онлайн-плеер</small></span><svg class="ico" aria-hidden="true"><use href="#i-store"/></svg></a><button id="install" class="primary" hidden>Установить веб-приложение</button><h3>Офлайн-плеер 0.1.0</h3><small>В этих сборках доступны только локальные файлы и демотреки.</small><a class="getApp" href="downloads/FEP-Music-0.1.0.apk" download>
    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18.5h4"/></svg>
    <span><strong>Android</strong><small>Android 8 и новее · APK · 2,3 МБ</small></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg>
   </a>
@@ -202,7 +203,7 @@
 
 <dialog id="notice" aria-labelledby="infoTitle"><div class="head"><h2 id="infoTitle">О музыке и данных</h2><button data-close="notice" aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 <p>Audius даёт полные треки, открытые авторами. Deezer и Apple Music дают послушать фрагменты. Apple Music открывается во встроенном плеере. Для Spotify и SoundCloud поддерживаются публичные ссылки и официальные плееры.</p>
-<p>Поисковые запросы отправляются музыкальным сервисам. Для обычного входа браузер вычисляет хеш логина и ключ на основе пароля. На сервере сохраняются хеш логина и данные для проверки ключа. Если привязка доступна, для отправки кода адрес передаётся почтовому сервису Google или Brevo. В профиле сохраняются маска и хеш подтверждённого адреса. При импорте отправляются ссылки и названия треков. Для подбора музыки используются исполнители и жанры. После входа на сервере хранятся плейлисты, исключения из потока и список избранного с названиями, обложками и источниками. Треки с устройства остаются на нём. Гостевое избранное хранится в браузере отдельно.</p>
+<p>Поисковые запросы отправляются музыкальным сервисам. Для обычного входа браузер вычисляет хеш логина и ключ на основе пароля. На сервере сохраняются хеш логина и данные для проверки ключа. При открытии текста онлайн-песни её название и исполнитель передаются в LRCLIB. Автопоиск отключается в меню текста. Для файлов с устройства поиск запускается вручную. Если привязка доступна, для отправки кода адрес передаётся почтовому сервису Google или Brevo. В профиле сохраняются маска и хеш подтверждённого адреса. При импорте отправляются ссылки и названия треков. Для подбора музыки используются исполнители и жанры. После входа на сервере хранятся плейлисты, исключения из потока и список избранного с названиями, обложками и источниками. Треки с устройства остаются на нём. Гостевое избранное хранится в браузере отдельно.</p>
 <p>Вход действует до перезагрузки или закрытия страницы, максимум сутки. Войти повторно можно под тем же логином. Удалить профиль вместе с лайками можно из окна аккаунта.</p><small>Чтобы удалить запись из избранного, нажми на закрашенное сердце. Перед передачей устройства другому человеку выйди из аккаунта.</small><p>В сообщество можно вступить по желанию. Участники видят ник, имя, цвет профиля и сообщения. В статистике учитываются активность, число и длительность прослушиваний участников. Ведущий комнаты передаёт участникам название и позицию общего трека. Свои сообщения можно удалить. Для выхода открой профиль сообщества.</p></dialog>
 <dialog id="auth" aria-labelledby="accountTitle">
 <div class="head"><h2 id="accountTitle">Мой аккаунт</h2><button data-close="auth" aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -242,7 +243,43 @@
 </section>
 <div id="loginStatus" role="status" hidden></div></dialog>
 
+<dialog id="lyricView" aria-label="Текст песни">
+  <div class="lyCanvas" aria-hidden="true"><div id="lyAura"></div><div class="lyVeil"></div></div>
+  <div class="lyBar">
+    <div id="lyCover" aria-hidden="true"></div>
+    <div class="lyMeta"><h2 id="lyTitle" dir="auto"></h2><p id="lyArtist" dir="auto"></p></div>
+    <button type="button" class="heart" aria-label="В избранное" id="lyHeart"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button>
+    <button type="button" id="lyDots" aria-haspopup="dialog" aria-label="Параметры текста"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="4.5" cy="12" r="1.45"/><circle cx="12" cy="12" r="1.45"/><circle cx="19.5" cy="12" r="1.45"/></svg></button>
+  </div>
+  <div class="lyStage">
+    <div id="lyScroller" tabindex="0" role="region" aria-label="Строки песни">
+      <div id="lyLines"></div>
+    </div>
+    <div id="lyState" role="status" hidden></div>
+    <button type="button" hidden id="lyReturn"><svg class="ico" aria-hidden="true"><use href="#i-wave"/></svg>К текущей строке</button>
+  </div>
+  <div class="lyFoot">
+    <div id="lyHint" hidden role="status"></div>
+    <div id="lyTrack">
+      <input id="lySeek" aria-label="Позиция в треке" type="range" min="0" max="1" value="0" step=".01">
+      <div class="lyTimes" aria-hidden="true"><span id="lyAt"></span><span id="lyLength"></span></div>
+    </div>
+    <div class="lyRow">
+      <button type="button" id="lyClose" data-close="lyricView" aria-label="Закрыть текст"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <button type="button" id="lyBy" aria-label="Источник и выбор текста"></button>
+      <div class="lyControls"><button type="button" id="lyPlay" aria-label="Воспроизвести"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button><button type="button" id="lySpeed" aria-label="Скорость">1×</button></div>
+    </div>
+  </div>
+</dialog>
+<dialog id="lySheet" class="slideSheet" aria-labelledby="lySheetTitle">
+  <div class="sheetHead"><h2 id="lySheetTitle">Параметры текста</h2><button class="circle" data-close="lySheet" aria-label="Готово"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div id="lyContent"></div>
+  <p id="lyNote" role="status"></p>
+  <input type="file" id="lyFile" accept=".txt,.lrc,text/plain" hidden>
+</dialog>
+
 <audio id="streamAudio" preload="none"></audio>
 <audio id="audio" preload="metadata"></audio>
+<script src="lyrics.js"></script>
 <script src="music.js"></script>
 </body></html>

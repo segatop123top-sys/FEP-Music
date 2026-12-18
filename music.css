@@ -738,9 +738,9 @@ dialog[open]{animation:slide04 .27s cubic-bezier(.16,.83,.3,1)}
 @media(max-width:360px){#getLink .ico{display:none}#resultsPage .head h2{font-size:16px}.friendTile b{font-size:12px}.option04{gap:9px;padding:9px}.option04 small{font-size:12px}}
 
 .heroCopy{width:93%}#heroText{max-width:100%}
-.words04{position:relative;max-height:43dvh;overflow:auto;line-height:1.55;font-size:18px;white-space:pre-wrap}
-.word04{display:block;width:100%;text-align:left;color:#a6a6ae;padding:6px;line-height:1.35;overflow-wrap:anywhere;transition:color .25s}
-.word04.lit{color:white;background:#ffffff10;border-radius:10px}
+
+
+
 #player04 .pair04{margin:12px 0 0}#player04 .pair04 .pill04{width:auto;margin:0;flex:1}
 #prefs04 #profile04>.avatar04{flex-shrink:0}
 #mini .widgetMini .ico,#mini.widgetMini #miniPlay .ico{fill:none}

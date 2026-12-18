@@ -3,7 +3,7 @@
   "short_name": "FEP Music",
   "id": "./",
   "lang": "ru",
-  "description": "Мой поток, библиотека и комнаты для совместного прослушивания. FEP Music от FEP mods.",
+  "description": "Тексты песен с подсветкой, Мой поток, библиотека и комнаты для совместного прослушивания. FEP Music от FEP mods.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

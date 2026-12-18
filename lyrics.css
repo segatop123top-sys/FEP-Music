@@ -1,0 +1,132 @@
+/* Lyrics reader. The cover stays fixed as the words move. */
+dialog#lyricView {
+ --edge:clamp(16px,4.35vw,32px);--scale:1;--size:clamp(27px,8.5vw,43px);
+ --lyFade:1.75px; --lySub:#ffffffad; --lyButton:#ffffff1a;
+ position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-height:none;max-width:none;
+ overflow:hidden;overflow:clip;margin:0;padding:0;border:0;border-radius:0;color:white;background:#0a0a0b;
+ isolation:isolate;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:'album' 'words' 'tools';
+ -webkit-tap-highlight-color:transparent; color-scheme:dark;
+}
+#lyricView[open]{display:grid;animation:lyOpen .36s cubic-bezier(.17,.8,.29,1)}
+@keyframes lyOpen{from{opacity:0;transform:translateY(3%) scale(.985)}to{opacity:1;transform:none}}
+#lyricView::before{display:none}
+#lyricView::backdrop{background:#050506;backdrop-filter:none}
+.lyCanvas{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+#lyAura,.lyVeil{position:absolute;inset:0}
+#lyAura{inset:-10%;background-position:var(--pos,center);background-size:cover;filter:blur(48px) saturate(.76);opacity:.85}
+.lyVeil{background:linear-gradient(170deg,rgba(0,0,0,.24),#09090a66 27%,#06060970 66%,#020204b3 85%,#020203ed),radial-gradient(ellipse at 87% 2%,#dadfe529,transparent 58%)}
+.lyBar{grid-area:album;display:flex;align-items:center;gap:8px;min-width:0;padding:calc(env(safe-area-inset-top,0px) + 10px) calc(var(--edge) - 8px) 7px var(--edge)}
+#lyCover{background-size:cover;background-position:var(--pos,center);width:clamp(50px,15.2vw,66px);aspect-ratio:1;flex:none;border-radius:11px;box-shadow:0 2px 12px #0001,inset 0 0 0 1px #ffffff13}
+.lyMeta{flex:1;min-width:0;padding-left:1px;text-shadow:0 1px 9px #0003}
+.lyMeta h2,.lyMeta p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.32}
+.lyMeta h2{font-size:clamp(.94rem,4.25vw,1.22rem);font-weight:800;letter-spacing:-.03em}
+.lyMeta p{font-size:clamp(.835rem,3.55vw,1rem);color:#ffffffc6;margin-top:3px}
+#lyricView button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.lyBar button{width:39px;height:44px;background:transparent;color:#fff}
+.lyBar button+button{margin-left:-9px}
+.lyBar .ico{width:19px;height:19px}
+#lyDots .ico{fill:currentColor;stroke:none;width:22px;height:22px}
+.lyStage{position:relative;grid-area:words;min-height:0;overflow:hidden}
+#lyScroller{position:absolute;inset:0;overflow:auto;outline:0;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;overflow-anchor:none;
+ mask-image:linear-gradient(transparent,#000 6%,#000 85%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 85%,transparent)}
+#lyScroller::-webkit-scrollbar{display:none}
+#lyLines{position:relative;padding:var(--above,30px) var(--edge) var(--below,50px)}
+#lyLines .lyLine{
+ position:relative;display:block;width:100%;margin:0;padding:.45em 0;letter-spacing:-.033em;
+ font-family:Manrope,system-ui,sans-serif;font-size:calc(var(--size) * var(--scale));font-weight:800;
+ text-align:start;line-height:1.18;background:none;color:white;opacity:.5;overflow-wrap:anywhere;white-space:pre-wrap;
+ -webkit-text-stroke:.026em currentColor;transform-origin:left center;filter:blur(var(--lyFade));
+ transition:filter .38s,opacity .38s,transform .38s;outline-offset:1px;
+}
+#lyLines button.lyLine:active{transform:scale(.982)}
+#lyLines .lyLine.past{opacity:.39}
+#lyLines.intro .lyLine:first-child{filter:none;opacity:.78}
+#lyLines .lyLine.lit,#lyLines.plain .lyLine,#lyLines.free .lyLine,#lyLines .lyLine:focus-visible{opacity:1;filter:none}
+#lyLines.plain .lyLine{opacity:.94;padding:.34em 0}
+#lyLines.free .lyLine:not(.lit){opacity:.67}
+#lyLines .lyLine.lit{transform:scale(1.025);color:white}
+#lyLines .lyInk{color:#fff;opacity:.60;display:inline}
+#lyLines .lyInk.done{opacity:1}
+#lyLines .lyInk.filling{opacity:1;-webkit-text-fill-color:transparent;-webkit-text-stroke:.016em #ffffff70;background:linear-gradient(90deg,white calc(var(--fill) - 12%),#ffffff94 calc(var(--fill) + 12%));background-clip:text;-webkit-background-clip:text}
+#lyLines .lyLine:dir(rtl) .lyInk.filling{background-image:linear-gradient(-90deg,white calc(var(--fill) - 12%),#ffffff94 calc(var(--fill) + 12%))}
+#lyLines .lyLine:dir(rtl){transform-origin:right center}
+@media (hover:hover){#lyLines button.lyLine:hover{filter:none;opacity:.93}}
+#lyState{position:absolute;inset:0;overflow:auto;display:flex;flex-flow:column;justify-content:center;align-items:flex-start;padding:15px var(--edge);gap:14px}
+#lyState h3{line-height:1.13;font-size:clamp(28px,7vw,42px);letter-spacing:-.04em}
+#lyState p{color:#ffffffc9;max-width:35ch;font-size:1rem}
+#lyState .bars{--accent:#fff;height:33px}
+#lyState .bars i{width:5px}
+#lyState .lyActions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#lyState button,#lyReturn{border-radius:40px;padding:0 17px;min-height:44px;background:#ffffff1c}
+#lyState button:first-child,#lyReturn{color:#101012;background:#fff}
+#lyReturn{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.865rem;box-shadow:0 4px 24px #0003}
+#lyReturn .ico{width:17px}
+.lyFoot{grid-area:tools;padding:0 max(13px,3.1vw) calc(env(safe-area-inset-bottom,0px) + 12px);background:linear-gradient(transparent,#0007)}
+#lyHint{font-size:.84rem;text-align:center;color:#fffd;line-height:1.35;padding:0 5px 5px}
+#lyTrack{position:relative;padding:0 0 5px;min-height:35px}
+#lySeek[type=range]{--accent:#fff;cursor:pointer;height:29px;touch-action:pan-y;background:linear-gradient(to right,#ffffffdf var(--v),#ffffff36 var(--v)) no-repeat center/100% 3px;border-radius:6px;outline-offset:0}
+#lySeek[type=range]::-webkit-slider-thumb{height:8px;width:8px;box-shadow:0 0 2px #0002}
+#lySeek[type=range]:active::-webkit-slider-thumb{height:14px;width:14px}
+#lySeek[type=range]::-moz-range-thumb{height:8px;width:8px}
+.lyTimes{display:flex;justify-content:space-between;margin-top:-3px;font-size:.72rem;color:var(--lySub);font-variant-numeric:tabular-nums;line-height:1}
+.lyRow,.lyControls{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.lyRow{margin-top:5px;min-height:44px}
+#lyClose,.lyControls{background:var(--lyButton);border-radius:50px}
+#lyClose{height:46px;width:46px}
+#lyBy{font-size:.78rem;color:#ffffffb5;line-height:1.3;letter-spacing:0;font-weight:600;max-width:45%}
+.lyControls{gap:0;isolation:isolate}
+.lyControls button{width:55px;min-height:46px;font-size:.96rem;padding:0 6px}
+.lyControls button+button{position:relative;width:auto;min-width:60px;max-width:84px;font-variant-numeric:tabular-nums}
+.lyControls button+button:before{content:'';position:absolute;left:0;top:28%;bottom:28%;width:1px;background:#ffffff29}
+#lyPlay .ico{height:20px;width:20px}
+#lySheet{--accent:white;padding-bottom:max(env(safe-area-inset-bottom,0px),22px)}
+#lySheet .sheetHead{z-index:3}
+#lySheet .lyDesc,#lyNote{font-size:.9rem;line-height:1.45;color:#aaaab1;margin:10px 0}
+#lyNote:empty{display:none}
+#lyContent .lyDesc{white-space:pre-line}
+#lyContent{display:flex;flex-direction:column;gap:10px}
+#lyContent>button,.lyConfig,.lyAdjust{width:100%;min-height:54px;border-radius:17px;padding:12px 15px;justify-content:flex-start;background:#ffffff10;text-align:left;font-size:.96rem}
+#lyContent>button>.ico{flex:none}
+#lyContent button.primary{background:#fff;color:#0c0c0d;justify-content:center;min-height:45px}
+#lyContent form{display:grid;gap:7px}
+#lyContent label{margin:5px 0 0}
+#lyContent input{font-size:16px;background:#ffffff12}
+#lyContent .lyConfig{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#lyContent .lyConfig>div{display:flex;align-items:center;gap:4px}
+#lyContent .lyConfig button{min-width:40px;padding:0 10px;background:#ffffff12;border-radius:14px}
+#lyContent button[aria-pressed=true]{color:#111;background:#fff}
+#lyContent .lyConfig span{font-size:.95rem;font-weight:700}
+#lyContent .lyConfig button.resetShift{min-width:67px;background:none;padding:0;font-variant-numeric:tabular-nums}
+#lyContent .lyFound{display:flex;flex-direction:column;gap:6px;min-width:0}
+#lyContent .lyFound button{width:100%;padding:11px 8px 11px 12px;gap:13px;border-radius:14px;min-height:60px;background:#ffffff0b;justify-content:space-between;text-align:left}
+#lyContent .lyFound span{display:block;min-width:0}
+#lyContent .lyFound b,#lyContent .lyFound small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.52}
+#lyContent .lyFound small{color:#b4b4ba;font-weight:400;font-size:.84rem}
+#lyContent .lyFound em{white-space:nowrap;font-size:.785rem;font-style:normal;text-align:right;line-height:1.6}
+#lySheet .lyCredit{color:#e0e0e1;font-size:.9rem;text-decoration:underline;text-underline-offset:3px}
+@media(min-width:840px) and (min-height:525px){
+ dialog#lyricView{--size:clamp(31px,3.45vw,55px);--edge:clamp(28px,4vw,82px);padding:0 max(0px,calc(50vw - 860px));grid-template-columns:39% 61%;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:'album words' 'tools words'}
+ .lyBar{align-self:end;display:grid;grid-template-columns:1fr 40px 40px;padding:0 2vw 0 var(--edge);margin:0 auto;width:min(100%,520px,calc(100dvh - 207px + 6vw))}
+ #lyCover{grid-column:1/-1;width:100%;border-radius:6.5%;box-shadow:0 22px 65px #0003;margin-bottom:14px}
+ .lyMeta h2{font-size:clamp(1.12rem,1.54vw,1.7rem)}
+ .lyMeta p{font-size:1rem}
+ .lyFoot{width:min(100%,520px,calc(100dvh - 207px + 6vw));margin:0 auto;padding:10px 2vw min(14dvh,max(12px,calc(45dvh - 15vw - 101px))) var(--edge);background:none}
+ #lyScroller{-webkit-mask-image:linear-gradient(transparent 1%,black 14%,black 80%,transparent);mask-image:linear-gradient(transparent 1%,black 14%,black 80%,transparent)}
+ .lyVeil{background:linear-gradient(115deg,#07070a40,#080810b5),linear-gradient(transparent,#0006)}
+}
+@media(max-height:524px) {
+ dialog#lyricView{--size:clamp(23px,6.1vh,32px)}
+ .lyBar{padding-top:5px;padding-bottom:2px}
+ #lyCover{width:40px;border-radius:8px}
+ .lyFoot{padding-bottom:5px}
+ .lyRow{margin:0}
+ #lyTrack{padding:0;min-height:26px}
+ .lyTimes{display:none}
+ #lyState{justify-content:flex-start;gap:8px}
+ #lyState h3{font-size:1.35rem}
+ #lyState p{font-size:.885rem}
+}
+@media(prefers-reduced-motion:reduce){#lyricView[open]{animation:none}}
+body.still #lyLines .lyLine.lit{transform:none}
+
+@media (max-width:349px){#lyBy{font-size:.71rem;max-width:37%}.lyControls button{width:44px}.lyControls button+button{min-width:49px}.lyBar{gap:4px}#lyCover{width:45px}.lyMeta h2{font-size:.91rem}}
