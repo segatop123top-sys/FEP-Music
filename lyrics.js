@@ -123,7 +123,7 @@ const FepText = (() => {
       const timer=setTimeout(cancel,14500);
       try{
         const res=await fetch('https://lrclib.net/api/search?'+key,{signal:ctrl.signal,credentials:'omit',
-          headers:{'X-User-Agent':'FEP Music/0.4.1 (https://github.com/segatop123top-sys/FEP-Music)'},referrerPolicy:'no-referrer'});
+          headers:{'X-User-Agent':'FEP Music/0.6.0 (https://github.com/segatop123top-sys/FEP-Music)'},referrerPolicy:'no-referrer'});
         if(res.status===429){
           const h=res.headers.get('Retry-After');
           const ms=h&&/^\d+$/.test(h)?Number(h)*1000:h?Date.parse(h)-Date.now():60000;
@@ -144,42 +144,6 @@ const FepText = (() => {
   }
   return {parse,wordTimes,rank,find,shortTitle,lead,clean,readRecord};
 })();
-
-// Optional sing-along verses written for the two instrumental demos.
-const lyricDemos = {
- sun: `[00:00.00]Тёплый свет на окнах,
-[00:04.80]Город сбавил ход.
-[00:07.20]В стёклах остановки
-[00:09.60]Небо расцветёт.
-[00:12.00]Мы с тобой без карты
-[00:14.40]Выйдем наугад.
-[00:16.80]Всё, что было завтра,
-[00:19.20]Пусть зовёт назад.
-[00:21.60]После заката
-[00:24.00]Тише звучат города.
-[00:28.80]Если ты рядом,
-[00:31.20]Я не спешу никуда.
-[00:36.00]Редкие такси
-[00:38.40]Разрезают синий дым.
-[00:40.80]Свет не гаси,
-[00:43.20]Давай ещё постоим.
-[00:45.60]После заката
-[00:48.00]Тише звучат города.
-[00:52.80]Если ты рядом,
-[00:55.20]Я не спешу никуда.`,
- orbit: `[00:00.00]Слышишь, как дышит Земля?
-[00:04.10]Тонкая нить голубая.
-[00:08.20]Тысячи окон горят,
-[00:12.30]Одно из них я узнаю.
-[00:16.40]Там, где кончается ночь,
-[00:20.50]Гаснут огни на причалах.
-[00:24.60]Я пролетаю над домом,
-[00:28.70]Чтобы начать всё сначала.
-[00:32.80]Низкая орбита,
-[00:36.90]Серебро на проводах.
-[00:41.00]Всё ещё открыто
-[00:45.10]То окно в моих снах.`
-};
 
 function initLyrics(){
   const view=$('lyricView'),sheet=$('lySheet'),menu=$('lyContent'),box=$('lyScroller'),
@@ -382,9 +346,6 @@ function initLyrics(){
     const own=read(fileKey());
     if(own&&draw(own,'Мой файл'))return;
     if(selections.has(track.id)){chooseRecord(selections.get(track.id));return}
-    if(track.source==='fep'&&lyricDemos[track.id]){
-      draw(lyricDemos[track.id],'Караоке · FEP mods');return;
-    }
     if(track.local)showState('Текст с устройства','Открой TXT или LRC. Для поиска в LRCLIB можно отправить только исполнителя и название.');
     else if(track.kind!=='music'||track.source==='fep')showState('Голосовая запись','Для неё можно открыть свой текст.');
     else if(st.lyOffline)showState('Автопоиск выключен','Найди слова вручную или добавь файл с устройства.');

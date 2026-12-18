@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "packageName": "com.fepmods.music.online",
-  "versionCode": 6,
-  "versionName": "0.5.0",
+  "versionCode": 7,
+  "versionName": "0.6.0",
   "minSdk": 26,
-  "size": 2639711,
-  "sha256": "b4c7b4a7918900eb54274433b23f8e7019415dc0544de36051dc780c9bcf865e",
-  "notes": "Проверка с GitHub, автоматическая загрузка по Wi-Fi и установка поверх текущей версии. Музыка не прервётся во время автозагрузки.",
-  "signature": "aagiPSF6Vtl07ef0iHaeaxwl6xWu0OJKaBmgFsuZeH0RAupmmEQ9KRTlEclHpaZXjx8AHH/sd36+aI13Vq4uutzjTtV/C3kkXbYB6DT31xw6cw6Ng8GoVwlsuRvLDrWEQeeGsFBMWov1RbXw8wXtqM9uXPioAkACaPHgYE4cl+iLhRsWYIjbPLF6OX6+ZBL01tU7LIHNuPAkiwNIESTo59ephZQNA/ZOhF/FZl/19VZ03PXCCo7aV8gjYHHTythSpCRIzx7nYRdPFfN6nN3GU/aflbCDQW9h4iNrLh2d+yDHSt1slB5E1bcSYKOLgv+v8nYIV8oYbOUgPRY8R2i1Hu9QZvK52kcd1qG6zUjEJbbDhwUVprLL23IHaXpW9U3Jg3fF6qE3ypR0UiKy9eXTQnaC5r+ZG/bDa7QWrHVzNH22U/9tF67hjwo7xuCHZRcbx3q/pl17VEYJEZxaVXSR4+2U8fLa8ql7gqT0ZzObJpvJeABJBYVLtxKrWmfYHTEV"
+  "size": 468422,
+  "sha256": "bfd588eb0e1ccff58a2eee072e367f8ef475b6ac87a222f6ec4d64fdf2b1aae7",
+  "notes": "Поиск отдаёт приоритет исполнителю и отмечает каверы. Новый вход и регистрация, настраиваемый «Мой поток» по любимым трекам и плейлистам. Новый дизайн главной без демотреков.",
+  "signature": "WVEL9SxX1uEZRy1vCPUTiJAYU298w5JH1iyA2VPJAkzH6k/fYVcKojo7bC56l8BpEUeSLrB2RP6cnHyOYKxGr9jMWbjypjUGYs4qE5Hdlj9TfhsPhWMCUw0WiQoGvaE2ddjPYpFQVE/9RUma+ZuH/CDJeeG23DA/n+3dJJD30Eyv/8szdI0nV1SVy7L95nDzDRqeRARwWRN+E3kMGFJAhJqu1wLtzZWQdkkcOEqv33r2rKzHHJ3+k2U4zVqLEorpH/AaME3/v0lF8N4MTm1CE0d/S7am+b3zihKntik1aJLrUpPYksZNQRRaYszW+q7CfWiErvlElrpEjwBj42bC12WG0gEODqLJboq9MBHBnSKMZuLGSeS3gh7ywrekLS+IQvWKN6ZUrnOP4EhSwyfv5JpQwiF6Zgb25pwkpvvCIfzA+tYKlxDyjgNkGD/ZHFWwooap5S3VNUxXYy3IJglfi7LOeWq+aHQRQDG4ISKMqOFAHNTqfOCr/NKLxsPbFC93"
 }

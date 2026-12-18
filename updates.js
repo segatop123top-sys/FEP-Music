@@ -2,7 +2,7 @@
 // A single screen for the native package and the installed web player.
 // Only Android's bundled top-level document gets a private message port.
 function initUpdates() {
-  const VERSION='0.5.0', CODE=6;
+  const VERSION='0.6.0', CODE=7;
   const dialog=$('updates'), main=$('upMain'), secondary=$('upSecondary');
   const storageKey='fep-update-position';
   let data={version:VERSION,code:CODE,phase:'idle'},port=null;
@@ -86,7 +86,7 @@ function initUpdates() {
         s.error==='cancelled'?'Установка отменена. Файл сохранён для повторной попытки.':
         playing()?'После установки музыка остановится. Можно обновить после прослушивания.':
         'Плеер попробует открыться снова после установки.';
-      if(profile)hint+='\nПосле обновления потребуется снова войти в аккаунт.';
+      if(profile&&!localFlag('fep-remember6'))hint+='\nПосле обновления потребуется снова войти в аккаунт.';
       button=[s.allowed?'Установить и открыть':'Разрешить установку','update',()=>install(false)];
       other=['Позже','',snooze];
       break;
@@ -189,7 +189,7 @@ function initUpdates() {
   function savePosition(){
     try{
       localStorage.removeItem(storageKey);
-      if(!remote(cur)&&(!cur.local||$('keep').checked)){
+      if(cur.id&&cur.local&&$('keep').checked){
         localStorage.setItem(storageKey,JSON.stringify({id:cur.id,time:audio.currentTime,until:Date.now()+600000,build:data.nextCode}));
       }
     }catch{}

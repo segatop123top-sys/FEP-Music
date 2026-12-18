@@ -1,0 +1,142 @@
+:root{--accent:#7cf1c9;--halo:75,223,174;--mint:#7cf1c9;--ink:#090d11;--layer:#191f26;--pane:#141a21;--soft:#aab8c5}
+html,body{background:#090d11}
+body.locked{overflow:hidden;background:#090d11}
+.locked .shell,.locked #mini,.locked #island,#mini[hidden]{display:none!important}
+#auth{background:#11181f}
+.locked #auth[open]{border:none;outline:0;position:fixed;inset:0;border-radius:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;overflow-y:auto;overscroll-behavior:contain;color:#f8fffe;background:radial-gradient(ellipse at 12% 32%,#0e3336 0%,transparent 49%),radial-gradient(ellipse at 76% 93%,#181b35,transparent 58%),#080e13;padding:26px 0;display:grid;align-content:safe center;justify-items:center;animation:none}
+.locked #auth>.head{display:none}
+.locked #signedOut{width:min(980px,94vw);display:grid;grid-template-columns:1.04fr 1fr;gap:3%;align-items:center}
+.identity6{align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:24px;min-width:0;position:relative}
+.fep6{display:flex;align-items:center;gap:.22em;font-size:26px;font-weight:850;letter-spacing:-.06em;line-height:1;color:white}
+.fep6 .mark,.brand .mark{height:1.2em;width:1.32em;margin-right:.16em;color:var(--mint)}
+.identity6 .fep6{font-size:clamp(38px,4.2vw,56px);padding-left:6%}
+.fep6 span{font-weight:400}
+.signal6{width:100%;min-width:0;pointer-events:none;mask-image:linear-gradient(90deg,transparent 0%,#000 11%,#000 88%,transparent)}
+.signal6 svg{width:100%;height:100%;display:block}
+#accessSignal{height:190px}
+.fields6{padding:32px 38px 23px;border:1px solid #d6f5ff16;border-radius:29px;min-width:0;background:#111922eb;box-shadow:0 40px 110px #0003}
+#accessTitle{font-size:30px;font-weight:850;letter-spacing:-1.3px;line-height:1.2}
+#auth #accessHint{margin:6px 0 20px;color:#a6bbc4;font-size:14px}
+#auth .switcher{background:#080f16}
+#auth .switcher button{color:#96acb7;border-radius:11px}
+#auth .switcher button[aria-pressed=true]{color:#fff;background:#23333d}
+#accountForm input:not([type=checkbox]){background:#0b131b;border:1px solid #27333c;color:#fff;outline:0;border-radius:13px;font-size:16px;box-shadow:none}
+#accountForm input:focus{border-color:var(--mint);outline:1px solid var(--mint)}
+#accountForm input::placeholder{color:#758a99}
+#accountForm label{font-size:13px;letter-spacing:.03px;color:#e3edf1}
+#auth #confirmBox small{color:#93a6b0;line-height:1.4;margin-top:8px;font-size:12px}
+#accountForm .toggle6,#waveControls .toggle6{display:flex;align-items:center;gap:10px;font-weight:400;line-height:1.25;color:#cad9e2;margin:16px 0 0;cursor:pointer;white-space:normal}
+.toggle6 input[type=checkbox]{appearance:auto;accent-color:var(--mint);width:18px;height:18px;margin:0;position:static;opacity:1;cursor:pointer;flex:none}
+#reveal{color:var(--mint)}
+#auth #submitLogin{margin:19px 0 0;min-height:50px;background:var(--mint);color:#08241c;font-size:16px;border-radius:14px;box-shadow:none}
+#entryLinks{margin:10px 0 0;display:flex;gap:12px;justify-content:center}
+#entryLinks button{font-size:12px;color:#a0b6c1;font-weight:400;min-height:33px;padding:0 4px}
+#auth #loginStatus{margin:12px 0 0;line-height:1.5;color:#ffcbab}
+.locked #loginStatus{display:none}
+#loginFeedback{color:#ffcbab;margin-top:10px;font-size:13px}
+.bar6{display:none}
+#radio6{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;position:relative;overflow:hidden;isolation:isolate;border-radius:30px;min-height:445px;min-width:0;border:1px solid #bcfffe1c;padding:22px 30px 28px;background:radial-gradient(ellipse at 16% 95%,#1d5046 0,transparent 68%),radial-gradient(ellipse at 92% 38%,#343361 0,transparent 62%),#111f2a}
+.band6,.radioTitle,.actions6{display:flex;align-items:center;gap:12px;justify-content:space-between;position:relative}
+#flowHint{display:flex;align-items:center;gap:9px;color:#9cf2d7;font-weight:700;font-size:11px;letter-spacing:1.65px;text-transform:uppercase}
+#flowHint:before{content:"";width:8px;height:8px;display:block;border-radius:8px;background:var(--mint);box-shadow:0 0 12px #80ffc970}
+#radio6 #together{position:static;min-height:38px;width:38px;height:38px;padding:0;background:#ffffff0b;border-radius:14px;color:#e0e6f9}
+#radio6 h1{font-size:clamp(35px,4.6vw,67px);letter-spacing:-.06em;line-height:1.12;font-weight:900;color:#fff;margin:12px 0 6px}
+.radioTitle>div{min-width:0}
+#radio6 #heroText{font-size:15px;line-height:1.5;color:#c5d3e2;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;margin:0}
+#playingArt{width:64px;height:64px;flex:none;border-radius:17px}
+#homeSignal{width:calc(100% + 118px);margin:-8px -59px;flex:auto;min-height:115px;position:relative;z-index:-1}
+#homeSignal svg{position:absolute;inset:0}
+.flowing #homeSignal svg{animation:fepFlow 8s ease-in-out alternate infinite;transform-origin:center}
+@keyframes fepFlow{from{transform:translateX(-1%) scale(1.05,.87)}to{transform:translateX(1%) scale(1.12,1.08)}}
+.still #homeSignal svg{animation:none}
+.actions6{justify-content:flex-start;gap:10px}
+#radio6 .actions6 button{display:inline-flex;position:static;width:auto;min-width:0;height:50px;min-height:0;padding:0 19px;border-radius:16px;font-weight:750;background:#ffffff14;color:#fff;gap:8px;font-size:15px;border:1px solid #ffffff0f;transform:none}
+#radio6 .actions6 .ico{width:20px;height:20px}
+#radio6 #heroPlay{background:var(--mint);color:#07211e;padding:0 24px}
+#radio6 #renewFlow{width:50px;margin-left:auto;padding:0}
+#radio6 .actions6 button:active{transform:scale(.965)}
+#radio6 .actions6 button:hover,#submitLogin:hover{filter:brightness(1.1)}
+#island{background:#151d26f5;box-shadow:0 5px 16px #0004,inset 0 0 0 1px #fff1;backdrop-filter:blur(19px);border-radius:23px;padding:6px;gap:0}
+#island>div,#island>button{padding:0;background:none;box-shadow:none;border:0;backdrop-filter:none}
+#island button,#island button[data-go=search]{height:54px;min-height:0;border-radius:16px;color:#a1afba}
+#island button[data-go=search]{width:19%}
+#island button[aria-pressed=true]{background:#244039;color:var(--mint)}
+#mini{background:#19262af7;border-radius:19px}
+#miniLine i,#miniPlay,header #account{background:var(--mint)}
+#resultsPage #waveBanner:not([hidden]){display:flex!important;background:linear-gradient(112deg,#183b37,#1a2539 80%);border:1px solid #ffffff10;border-radius:18px}
+#waveBanner:before,#waveBanner:after{display:none}
+#waveBanner .waveIcon,#flavors button[data-flavor][aria-pressed=true],#scopes button[aria-pressed=true]{background:var(--mint);color:#062821}
+#waveStart small{color:#c7e6dc}
+#waveSetup{background:#ffffff10;color:white}
+#waveControls .between{gap:10px;margin-bottom:10px}
+#waveControls .between:last-child{margin:0}
+#waveControls select{border-radius:11px;max-width:65%;min-width:0;background:#232d37;color:#f0f9fc;padding:8px 11px;font-size:14px;border:1px solid #ffffff18;font-family:inherit}
+#waveControls .toggle6{margin:12px 0 8px}
+#waveControls #flavors{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px;margin:6px 0 10px}
+#waveNote{line-height:1.45;overflow-wrap:anywhere}
+#resultsPage:has(#waveControls:not([hidden])) .search{display:none}
+@media(max-width:900px){
+ #radio6 .actions6 button,#radio6 #heroPlay{padding-inline:15px}
+}
+@media(max-width:820px){
+ .locked #auth[open]{padding:calc(18px + env(safe-area-inset-top)) 0 calc(10px + env(safe-area-inset-bottom));display:block}
+ .locked #signedOut{width:min(440px,100%);margin:0 auto;display:block}
+ .identity6{height:clamp(85px,16vh,146px);overflow:hidden;justify-content:start;padding:9px 23px 0}
+ .identity6 .fep6{font-size:28px;padding:0;z-index:1}
+ #accessSignal{position:absolute;left:-6%;width:112%;height:86%;bottom:-9%}
+ .fields6{background:transparent;box-shadow:none;border:0;padding:9px clamp(19px,6vw,29px) 12px}
+ #accessTitle{font-size:clamp(26px,7vw,32px)}
+ #auth #accessHint{margin-bottom:15px}
+ .bar6{display:flex;gap:9px;align-items:center;margin:5px 0 18px}
+ .bar6 .fep6{font-size:24px;margin-right:auto}
+ .bar6 #mobileGear,.bar6 #goSearch6{background:#182129;display:flex;position:static;transform:none;width:40px;height:40px;min-height:40px}
+ #radio6{min-height:clamp(307px,87vw,418px);padding:16px 20px 21px;border-radius:24px}
+ #radio6 h1{font-size:clamp(37px,10.3vw,53px);margin-top:7px}
+ #radio6 #heroText{font-size:14px}
+ #radio6 .actions6 button,#radio6 #heroPlay{height:46px;padding:0 14px;gap:7px;font-size:14px;border-radius:14px}
+ #radio6 #renewFlow{width:46px}
+ #island{height:59px;padding:5px 7px;border-radius:19px}
+ #island button,#island button[data-go=search]{height:47px;border-radius:15px}
+ #island button[data-go=search] .ico{width:21px;height:21px}
+ #playingArt{width:47px;height:47px;border-radius:12px}
+}
+@media(max-width:405px){
+ .actions6{gap:7px}
+ #radio6 .actions6 button,#radio6 #heroPlay{padding:0 12px;font-size:13px}
+ #radio6 #mixSetup span{display:none}
+ #radio6 #heroPlay{padding-inline:18px}
+ #radio6 #mixSetup{width:46px;margin-left:auto}
+ #radio6 #renewFlow{margin:0}
+ #waveControls .between{flex-wrap:wrap}
+ #waveControls select{font-size:13px}
+ #flowHint{letter-spacing:1px}
+}
+@media(max-height:740px) and (max-width:820px){
+ .identity6{height:70px}#accessSignal{width:64%;left:44%;bottom:8%}
+ #auth #accessHint{margin:4px 0 11px}
+ #accountForm label{margin-top:10px}
+ #auth #submitLogin{margin-top:14px}
+}
+@media(prefers-reduced-motion:reduce){.flowing #homeSignal svg{animation:none}}
+
+body.locked #auth:before{display:none}
+#resultsPage:has(#waveControls:not([hidden])) nav,#resultsPage:has(#waveControls:not([hidden])) #getLink{display:none}
+#resultsPage:has(#waveControls:not([hidden])) #waveControls{margin:12px 0 0}
+#resultsPage:has(#waveControls:not([hidden])) #flavors{display:grid;grid-template-columns:repeat(4,1fr)}
+#waveControls #flavors button{padding-inline:7px;min-width:0}
+#resultsPage #refreshWave{color:var(--mint);background:transparent}
+#auth [data-auth]:focus:not(:focus-visible){outline:none}
+@media(max-width:470px){
+ #resultsPage:has(#waveControls:not([hidden])) #flavors{grid-template-columns:1fr 1fr}
+ #waveControls #flavors button{font-size:13px;border-radius:12px}
+ #waveControls #waveNote{flex:1;min-width:128px}
+}
+@media(min-width:353px) and (max-width:405px){
+ #radio6 .actions6{gap:7px}
+ #radio6 #mixSetup span{display:inline}
+ #radio6 #mixSetup{width:auto;margin-left:0}
+ #radio6 #renewFlow{margin-left:auto}
+ #radio6 #heroPlay{padding-inline:11px}
+ #radio6 .actions6 button{gap:5px;padding-inline:9px}
+}
+

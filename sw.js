@@ -1,7 +1,7 @@
 const HOME=self.registration.scope;
 const PREFIX='fep-music:'+HOME+':';
-const NAME=PREFIX+'1ec6a1f9f1c47d';
-const files=["assets/bold.ttf", "assets/ja.mp3", "assets/ja.svg", "assets/jb.mp3", "assets/jb.svg", "assets/orbit.mp3", "assets/orbit.svg", "assets/regular.ttf", "assets/sun.mp3", "assets/sun.webp", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "lyrics.css", "lyrics.js", "updates.css", "updates.js", "music.css", "music.js"].map(f=>new URL(f,HOME).href);
+const NAME=PREFIX+'d134f72585eb60';
+const files=["assets/bold.ttf", "assets/regular.ttf", "icon-192.png", "icon-512.png", "index.html", "music.css", "music.js", "lyrics.js", "lyrics.css", "updates.js", "updates.css", "manifest.webmanifest", "rework.css", "discovery.js"].map(f=>new URL(f,HOME).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(NAME);
   await cache.addAll(files.map(u=>new Request(u,{cache:'reload'})));
