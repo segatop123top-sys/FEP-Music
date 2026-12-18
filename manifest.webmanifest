@@ -3,12 +3,12 @@
   "short_name": "FEP Music",
   "id": "./",
   "lang": "ru",
-  "description": "Твой поток, любимая музыка и перенос плейлистов в FEP Music.",
+  "description": "Мой поток, библиотека и комнаты для совместного прослушивания. FEP Music от FEP mods.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "theme_color": "#131317",
-  "background_color": "#131317",
+  "theme_color": "#070708",
+  "background_color": "#070708",
   "icons": [
     {
       "src": "icon-192.png",

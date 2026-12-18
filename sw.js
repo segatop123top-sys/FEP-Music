@@ -1,6 +1,6 @@
 const HOME=self.registration.scope;
 const PREFIX='fep-music:'+HOME+':';
-const NAME=PREFIX+'1ba97d337ef845';
+const NAME=PREFIX+'6d778b3d79aaee';
 const files=["assets/bold.ttf", "assets/ja.mp3", "assets/ja.svg", "assets/jb.mp3", "assets/jb.svg", "assets/orbit.mp3", "assets/orbit.svg", "assets/regular.ttf", "assets/sun.mp3", "assets/sun.webp", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "music.css", "music.js"].map(f=>new URL(f,HOME).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(NAME);
