@@ -140,3 +140,30 @@ body.locked #auth:before{display:none}
  #radio6 .actions6 button{gap:5px;padding-inline:9px}
 }
 
+
+#auth .accountKind{display:flex;align-items:center;justify-content:space-between;margin:9px 0 2px;padding:0 2px;gap:6px;color:#a6bbc4;font-size:12px}
+#auth .accountKind button,#auth #remedies button{color:var(--mint);font-size:12px;min-height:33px;padding:5px 10px;border-radius:11px;background:#67ffd410;font-weight:700}
+#auth #remedies{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 0}
+#auth #loginFeedback{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+#auth #accountForm label:first-child{margin-top:5px}
+#auth .fields6:has(#loginFeedback:not([hidden])) #submitLogin{margin-top:11px}
+#downloads .safety61{padding:14px 15px;border-radius:15px;margin-top:12px;line-height:1.45;background:#ffffff09;color:#f5fdff;font-size:13px}
+#downloads .safety61 p{font-size:13px;color:#bdd2da;line-height:1.5;margin:6px 0 4px}
+#downloads .safety61 summary{cursor:pointer;font-weight:700}
+#downloads .safety61 a{color:var(--mint);display:inline-block;margin-top:4px}
+#auth #loginCheck{font-weight:700;color:var(--mint)}
+@media(max-width:820px) and (max-height:820px){
+ .locked .identity6{height:clamp(51px,10vh,90px)}
+ .locked #accessSignal{width:63%;left:44%;bottom:8%}
+ .locked #auth[open]{padding-top:calc(10px + env(safe-area-inset-top))}
+ #auth #accessTitle{font-size:26px}
+ #auth #accessHint{margin:5px 0 11px;font-size:13px}
+ #auth .accountKind{margin-top:6px}
+ #auth #accountForm label{margin-top:8px}
+ #auth #confirmBox small{font-size:11px}
+ #auth #submitLogin{margin-top:14px}
+}
+@media(max-width:350px){
+ #auth .accountKind{font-size:11px}#auth .accountKind button{font-size:11px}
+ #auth .fields6{padding-inline:15px}
+}

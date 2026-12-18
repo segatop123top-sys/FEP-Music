@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "packageName": "com.fepmods.music.online",
-  "versionCode": 7,
-  "versionName": "0.6.0",
+  "versionCode": 8,
+  "versionName": "0.6.1",
   "minSdk": 26,
-  "size": 468422,
-  "sha256": "bfd588eb0e1ccff58a2eee072e367f8ef475b6ac87a222f6ec4d64fdf2b1aae7",
-  "notes": "Поиск отдаёт приоритет исполнителю и отмечает каверы. Новый вход и регистрация, настраиваемый «Мой поток» по любимым трекам и плейлистам. Новый дизайн главной без демотреков.",
-  "signature": "WVEL9SxX1uEZRy1vCPUTiJAYU298w5JH1iyA2VPJAkzH6k/fYVcKojo7bC56l8BpEUeSLrB2RP6cnHyOYKxGr9jMWbjypjUGYs4qE5Hdlj9TfhsPhWMCUw0WiQoGvaE2ddjPYpFQVE/9RUma+ZuH/CDJeeG23DA/n+3dJJD30Eyv/8szdI0nV1SVy7L95nDzDRqeRARwWRN+E3kMGFJAhJqu1wLtzZWQdkkcOEqv33r2rKzHHJ3+k2U4zVqLEorpH/AaME3/v0lF8N4MTm1CE0d/S7am+b3zihKntik1aJLrUpPYksZNQRRaYszW+q7CfWiErvlElrpEjwBj42bC12WG0gEODqLJboq9MBHBnSKMZuLGSeS3gh7ywrekLS+IQvWKN6ZUrnOP4EhSwyfv5JpQwiF6Zgb25pwkpvvCIfzA+tYKlxDyjgNkGD/ZHFWwooap5S3VNUxXYy3IJglfi7LOeWq+aHQRQDG4ISKMqOFAHNTqfOCr/NKLxsPbFC93"
+  "size": 480772,
+  "sha256": "9e03d299549d59ec947c18e14dc59245bede126cb80f9edb695ed2ad963486d5",
+  "notes": "Новый способ подключения к серверу на Android, точные ошибки при входе и регистрация на устройстве без сети. Обновления доступны до входа. Если Play Защита предлагает проверку, выбери «Проверить».",
+  "signature": "H2bb/SSID5NlkRBKIFfNGzeZAVIt+sMC3ddYLJr/IaJWmTvRBYjgw6sowC9EZxSAmPhB72rdagjDZD0KdlW3DHFdD66N3VnVyGgsVIMmCHK9/RqTyWLuS18B9Kbhl3jw65gNCfJef5rdlT4fS1tCWQwjMF+S2aVk1CLdBb5UktOUlpouv8zla7VZTPT0JfQm7b0+X4C/NFxoGN3JxFb1lPkLycOFJguSZLp0d/7LdmvZTY82JmIMWlu2FpPocCvxQeUaE28a+FMsTVANr0AXAvBHYnCGzRGb48GEqO0RdpAAgfe9DtbexqNQPzOZtj+mABnSYXALsegC7+VziPZZyDcQd1D7qE5HtnSe+9BM03pBOoC7/CP3+loATL0XVQDJqKON3gr+n1v4IAaJBVponkVXyJ67Aa7Q3CjJYLUJYLjLWwxAYbcBGOibWnB49BNkkeIqU9s03LHpK6Bf1szJhID88aKSETk4Pdp//qqkkFH0zi7GMxcjSQHwyjqXzJG2"
 }
