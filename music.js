@@ -69,7 +69,7 @@ let noticeTimer;
 function notify(s){clearTimeout(noticeTimer);$('message').textContent=s;$('message').classList.add('show');noticeTimer=setTimeout(()=>{$('message').classList.remove('show');$('message').textContent=''},3650)}
 let st={};
 try{st=JSON.parse(localStorage.getItem('fep-music-01'))||{}}catch{}
-const mobileApp=location.pathname.startsWith('/android-app-041/');
+const mobileApp=location.pathname.startsWith('/android-app-050/');
 const API=location.hostname==='segatop123top-sys.github.io'?'https://fep-music-online.woodsypansy256.chatgpt.site':'';
 const providers={apple:'Apple Music',audius:'Audius',deezer:'Deezer',spotify:'Spotify',soundcloud:'SoundCloud'};
 const remote=t=>!!t&&Object.hasOwn(providers,t.source);
@@ -1637,8 +1637,9 @@ const settingData=[
   ['Конфиденциальность','lock',()=>openBox('notice')]
  ]],
  ['Приложение',[
-  ['Скачать приложение','store',showDownload],
-  ['О программе','info',()=>{const el=section04('О программе');el.append(tag('h3','','FEP Music · 0.4.1'),tag('p','muted','Музыкальный плеер от FEP mods. При использовании материалов проекта просим сохранить упоминание автора.'),makeBtn('Голосовые пробы',()=>{dismiss04();setTab('voice')},'pill04','mic'));const link=tag('a','link04','Исходный код на GitHub');link.href='https://github.com/segatop123top-sys/FEP-Music';link.rel='noopener noreferrer';link.target='_blank';el.append(link)}]
+  ['Обновления','update',()=>updates.open(),()=>updates.badge()],
+  ...mobileApp?[]:[['Скачать приложение','store',showDownload]],
+  ['О программе','info',()=>{const el=section04('О программе');el.append(tag('h3','','FEP Music · 0.5.0'),tag('p','muted','Музыкальный плеер от FEP mods. При использовании материалов проекта просим сохранить упоминание автора.'),makeBtn('Голосовые пробы',()=>{dismiss04();setTab('voice')},'pill04','mic'));const link=tag('a','link04','Исходный код на GitHub');link.href='https://github.com/segatop123top-sys/FEP-Music';link.rel='noopener noreferrer';link.target='_blank';el.append(link)}]
  ]]
 ];
 function lookSettings(menu){
@@ -1660,7 +1661,11 @@ function filterPrefs(){
  const query=norm($('lookPref').value),container=$('prefRows');container.replaceChildren();
  for(const [group,rows] of settingData){
   const card=tag('div','settingsBlock');
-  for(const [name,icon,fn,value] of rows)if(norm(group+' '+name).includes(query))card.append(option04(name,icon,fn,value?.()||''));
+  for(const [name,icon,fn,value] of rows)if(norm(group+' '+name).includes(query)){
+    const row=option04(name,icon,fn,value?.()||'');
+    if(name==='Обновления'){row.dataset.updates='';row.querySelector('small').classList.toggle('isNew',document.body.classList.contains('hasUpgrade'))}
+    card.append(row);
+  }
   if(card.childElementCount)container.append(tag('h3','',group),card)
  }
  if(!container.childElementCount)container.append(tag('p','muted','Настройка не найдена.'));
@@ -1881,10 +1886,12 @@ function initClub(){
 updateProfileUI();resetExtras();setSeeds();
 choose(cur,false);
 volume();
-restoreDB().finally(()=>{if(eqSupported)syncSound();if(page==='mine')drawMine()});
+const libraryReady=restoreDB().finally(()=>{if(eqSupported)syncSound();if(page==='mine')drawMine()});
 
 const sheet=$('downloads');
-function showDownload(){if(sheet.showModal)sheet.showModal();else sheet.setAttribute('open','')}
+const updates=initUpdates();
+$('checkFromApps').onclick=()=>updates.open();
+function showDownload(){if(mobileApp)return updates.open();if(sheet.showModal)sheet.showModal();else sheet.setAttribute('open','')}
 $('apps').onclick=showDownload;
 $('downloadText').onclick=showDownload;
 $('dismiss').onclick=()=>sheet.close?sheet.close():sheet.removeAttribute('open');
@@ -1892,13 +1899,14 @@ sheet.onclick=e=>{if(e.target===sheet){const r=sheet.getBoundingClientRect();if(
 if(location.hash==='#download')showDownload();
 if(mobileApp){$('getAndroid').hidden=true;$('install').hidden=true}
 start04();
+if(location.hash==='#updates')updates.open();
 const sharedParams=new URLSearchParams(location.search);
 if(sharedParams.get('shared')||sharedParams.get('link')){
  window.fepReceive(sharedParams.get('link')||sharedParams.get('shared'));
  history.replaceState(null,'',location.pathname);
 }
 if(!mobileApp&&'serviceWorker' in navigator&&location.protocol==='https:'){
-  navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{
+  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>{
     const span=document.querySelector('.mode');
     if(span)span.title='Плеер доступен без сети';
   }).catch(()=>{});
