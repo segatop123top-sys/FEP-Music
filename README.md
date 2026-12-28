@@ -60,6 +60,7 @@
 В папке [`selfhosted/`](selfhosted/) лежит полный self-hosted сервер FEP Music 0.7.0: Node.js API, SQLite, загрузки, модерация, Android-клиент и веб-плеер. Он работает на **Node.js 21+** — в том числе на Play2Go CODING-2 с Node 21 — благодаря `node-sqlite3-wasm`.
 
 - [Инструкция по запуску и деплою](selfhosted/START-RU.md)
+- [Релиз v0.7.0: сервер, APK и Android-исходники](https://github.com/segatop123top-sys/FEP-Music/releases/tag/v0.7.0)
 - [Исходники сервера](selfhosted/server/)
 - [Веб-клиент 0.7.0](selfhosted/public/)
 - [Android-исходники](selfhosted/android/)
