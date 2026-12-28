@@ -189,7 +189,7 @@
   <label class="field7">Адрес HTTPS<input id="pairURL" type="url" autocomplete="off" spellcheck="false" maxlength="255"></label>
   <p id="pairInfo" role="status" hidden></p>
   <button type="button" id="pairConfirm" class="pill04 mint7">Проверить и подключить</button>
-  <button type="button" id="pairReset" class="pill04">Вернуться на прежний сервер</button>
+<button type="button" id="pairReset" class="pill04">Сбросить выбранный сервер</button>
 </dialog>
 <dialog id="links" aria-labelledby="linksTitle">
  <div class="head"><h2 id="linksTitle">Перенос музыки</h2><button data-close="links" aria-label="Закрыть">✕</button></div>
@@ -223,7 +223,8 @@
   <div class="switcher"><button data-auth="login" aria-pressed="true">Вход</button><button data-auth="register" aria-pressed="false">Регистрация</button></div>
   <div class="accountKind"><span id="profileKind">Облачный профиль</span><button type="button" id="changeKind">На устройстве</button></div>
   <form id="accountForm"  method="post" novalidate>
-    <label for="username">Логин или почта</label><input id="username" name="username" placeholder="Например, musicfan" autocomplete="username" autocorrect="off" autocapitalize="off" spellcheck="false" minlength="3" maxlength="120" required>
+    <label for="username" id="loginLabel">Логин или почта</label><input id="username" name="username" placeholder="Например, musicfan" autocomplete="username" autocorrect="off" autocapitalize="off" spellcheck="false" minlength="3" maxlength="120" required>
+    <div id="registerKind" hidden><button type="button" id="registerByLogin" class="pill04 light">Регистрация по логину без почты</button></div>
     <label for="secret">Пароль</label><div class="pwd"><input id="secret" type="password" placeholder="Твой пароль" autocomplete="current-password" maxlength="128" required><button type="button" id="reveal">Показать</button></div>
     <div id="confirmBox" hidden><label for="confirm">Повтори пароль</label><input type="password" id="confirm" autocomplete="new-password" maxlength="128">
     <small id="passHelp">Почту можно подтвердить в профиле. Для регистрации по почте введи email — придёт код. Сброс пароля доступен по привязанной почте.</small></div>

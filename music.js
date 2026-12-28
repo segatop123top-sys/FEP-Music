@@ -220,7 +220,8 @@ function gate(){
  if(profile)return;
  document.body.classList.add('locked');
  $('loginApps').hidden=mobileApp;$('loginCheck').hidden=!mobileApp;
- onDevice=localFlag('fep-mode61');
+ // Локальный профиль — только осознанный выбор на этот сеанс. Не запоминаем его как режим по умолчанию.
+ onDevice=false;
  setMode(localFlag(onDevice?'fep-device-used61':'fep-used6')?'login':'register');
  showKind();
  $('auth').setAttribute('aria-labelledby','accessTitle');
@@ -239,7 +240,7 @@ function clearProfile(){
 async function finishLogin(data,name){
  if(data.device?typeof data.device!=='function'||!/^device:[a-f0-9]{40}$/.test(data.key):!data.key||!/^(?:session:)?[a-f0-9]{64}$/.test(data.key))throw Error('invalid');
  profile={key:data.key,device:data.device||null,label:name,settings:data.settings||'temp-'+Date.now()};
- localFlag('fep-mode61',!!profile.device);localFlag(profile.device?'fep-device-used61':'fep-used6',true);
+ localFlag('fep-mode61',false);localFlag(profile.device?'fep-device-used61':'fep-used6',true);
  localFlag('fep-remember6',!profile.device&&!API&&(data.key.startsWith('session:')||data.remembered===true));
  resetLibrary();document.body.classList.remove('locked');$('auth').setAttribute('aria-labelledby','accountTitle');
  $('auth').close();page04('start');history04=[];
@@ -273,7 +274,7 @@ function setMode(mode){
 function showKind(){
  const reg=authMode==='register';
  $('profileKind').textContent=onDevice?'На устройстве':'Облачный профиль';
- $('changeKind').textContent=onDevice?'В облако':'На устройстве';
+ $('changeKind').textContent=onDevice?'В облако':'Локальный профиль';
  $('accessTitle').textContent=reg?(onDevice?'Создай профиль':'Создай аккаунт'):'С возвращением';
  $('accessHint').textContent=onDevice?'Данные останутся здесь. Без облачной синхронизации.':reg?'Сохраняй любимое и собирай свой поток.':'Войди, чтобы продолжить слушать.';
  $('passHelp').textContent=onDevice?'Запомни пароль. Очистка данных удалит локальный профиль.':'Почту можно подтвердить в профиле. Сохрани пароль, сброса по письму пока нет.';
@@ -1993,7 +1994,9 @@ if(sharedParams.get('shared')||sharedParams.get('link')){
  history.replaceState(null,'',location.pathname);
 }
 if(!mobileApp&&'serviceWorker' in navigator&&location.protocol==='https:'){
-  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>{
+  const hadController=!!navigator.serviceWorker.controller;let reloading=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!reloading){reloading=true;location.reload()}});
+  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});return navigator.serviceWorker.ready}).then(()=>{
     const span=document.querySelector('.mode');
     if(span)span.title='Интерфейс сохранён на устройстве';
   }).catch(()=>{});

@@ -130,7 +130,7 @@ function refreshPlay(){
  if('mediaSession' in navigator){try{navigator.mediaSession.playbackState=on?'playing':'paused'}catch{}}
 }
 function plural(n,forms){return n+' '+forms[n%100>10&&n%100<15?2:n%10===1?0:n%10>=2&&n%10<=4?1:2]}
-let authMode='login',busyAuth=false,loginNonce=0,googleLoading,pendingSignup=null,resetStage=false,resetTicket='',mailChanging=false;
+let authMode='login',busyAuth=false,loginNonce=0,googleLoading,pendingSignup=null,resetStage=false,resetTicket='',mailChanging=false,registerEmailMode=true;
 function openBox(id){if(!$(id).open)$(id).showModal()}
 function tell(el,msg){if(el==='loginStatus'&&!profile)el='loginFeedback';$(el).textContent=msg;$(el).hidden=!msg}
 async function request(op,fields={}){
@@ -231,7 +231,8 @@ function gate(){
  if(profile)return;
  document.body.classList.add('locked');
  $('loginApps').hidden=mobileApp;$('loginCheck').hidden=!mobileApp;
- onDevice=localFlag('fep-mode61');
+ // Локальный профиль — только осознанный выбор на этот сеанс. Не запоминаем его как режим по умолчанию.
+ onDevice=false;
  setMode(localFlag(onDevice?'fep-device-used61':'fep-used6')?'login':'register');
  showKind();
  $('auth').setAttribute('aria-labelledby','accessTitle');
@@ -241,6 +242,7 @@ function gate(){
 function clearProfile(){
  profile=null;loginNonce++;pendingAuth(false);localFlag('fep-remember6',false);
  pendingSignup=null;resetStage=false;resetTicket='';
+ registerEmailMode=true;
  cancelSearch();waveCtrl?.abort();homeTask?.abort();clearPlayer();
  recent04=[];history04=[];lastQuery='';found=[];tab='online';homeSongs=[];freshSongs=[];
  $('list').replaceChildren();$('newRail').replaceChildren();$('hotTracks').replaceChildren();
@@ -252,7 +254,7 @@ async function finishLogin(data,name){
  if(data.device?typeof data.device!=='function'||!/^device:[a-f0-9]{40}$/.test(data.key):!data.key||!/^(?:session:)?[a-f0-9]{64}$/.test(data.key))throw Error('invalid');
  profile={key:data.key,uploads:data.uploads===true,device:data.device||null,label:name,settings:data.settings||'temp-'+Date.now()};
  pendingSignup=null;resetStage=false;resetTicket='';
- localFlag('fep-mode61',!!profile.device);localFlag(profile.device?'fep-device-used61':'fep-used6',true);
+ localFlag('fep-mode61',false);localFlag(profile.device?'fep-device-used61':'fep-used6',true);
  localFlag('fep-remember6',!profile.device&&!API&&(data.key.startsWith('session:')||data.remembered===true));
  resetLibrary();document.body.classList.remove('locked');$('auth').setAttribute('aria-labelledby','accountTitle');
  $('auth').close();page04('start');history04=[];
@@ -273,6 +275,7 @@ async function enter(){
 function setMode(mode){
  if(busyAuth)return;
  pendingSignup=null;resetStage=false;resetTicket='';
+ registerEmailMode=true;
  authMode=mode;const reg=mode==='register';
  $('accessTitle').textContent=reg?'Создай аккаунт':'С возвращением';
  $('accessHint').textContent=reg?'Сохраняй любимое и собирай свой поток.':'Войди, чтобы продолжить слушать.';
@@ -296,11 +299,19 @@ function applyAuthStage(){
  $('remedies').hidden=true;
  if(verify||reset)$('pairCloud').hidden=true;
 }
+function updateAuthFields(){
+ const reg=authMode==='register',email=reg&&!onDevice&&registerEmailMode;
+ $('registerKind').hidden=!(reg&&!onDevice);
+ $('loginLabel').textContent=email?'Email':reg?'Логин':'Логин или почта';
+ $('username').placeholder=email?'you@example.com':reg?'musicfan':'Логин или почта';
+ $('username').autocomplete=email?'email':'username';
+ $('registerByLogin').textContent=registerEmailMode?'Регистрация по логину без почты':'Регистрация по email с кодом';
+}
 function showKind(){
  const reg=authMode==='register';
  $('profileKind').textContent=onDevice?'На устройстве':'Облачный профиль';
  $('pairCloud').hidden=!mobileApp||onDevice;
- $('changeKind').textContent=onDevice?'В облако':'На устройстве';
+ $('changeKind').textContent=onDevice?'В облако':'Локальный профиль';
  $('accessTitle').textContent=reg?(onDevice?'Создай профиль':'Создай аккаунт'):'С возвращением';
  $('accessHint').textContent=onDevice?'Данные останутся здесь. Без облачной синхронизации.':reg?'Сохраняй любимое и собирай свой поток.':'Войди, чтобы продолжить слушать.';
  $('passHelp').textContent=onDevice?'Запомни пароль. Очистка данных удалит локальный профиль.':'Почту можно подтвердить в профиле. Для регистрации по почте введи email — придёт код. Сброс пароля доступен по привязанной почте.';
@@ -309,10 +320,12 @@ function showKind(){
  $('remedies').hidden=true;
  if(onDevice)$('social').hidden=true;
  applyAuthStage();
+ updateAuthFields();
 }
 function changeKind(){
  if(busyAuth||profile)return;
  pendingSignup=null;resetStage=false;resetTicket='';
+ registerEmailMode=true;
  onDevice=!onDevice;loginNonce++;$('rememberMe').checked=false;
  if(!onDevice){
    $('secret').value='';$('confirm').value='';
@@ -321,6 +334,7 @@ function changeKind(){
  tell('loginStatus','');showKind();
 }
 $('changeKind').onclick=$('tryLocal').onclick=changeKind;
+$('registerByLogin').onclick=()=>{if(busyAuth)return;registerEmailMode=!registerEmailMode;showKind();$('username').focus()};
 $('useLogin').onclick=()=>{const v=$('secret').value;setMode('login');$('secret').value=v;$('secret').focus()};
 function showIssue(e){
  tell('loginStatus',authError(e));
@@ -351,8 +365,11 @@ $('accountForm').onsubmit=async e=>{
  if(authMode==='register'&&(pass.length<10||!pass.trim()))return tell('loginStatus','Придумай пароль от 10 символов.');
  if(authMode==='register'&&$('confirm').value!==pass)return tell('loginStatus','Пароли не совпадают.');
  const reg=authMode==='register',device=onDevice,remember=!device&&!API&&$('rememberMe').checked;
- const emailLogin=reg&&!device&&login.includes('@');
- if(emailLogin&&!/^[^\s@]+@(?:[a-z0-9-]+\.)+[a-z]{2,63}$/i.test(login))return tell('loginStatus','Проверь адрес почты.');
+ const emailPattern=/^[^\s@]+@(?:[a-z0-9-]+\.)+[a-z]{2,63}$/i;
+ const wantsEmail=reg&&!device&&registerEmailMode;
+ if(wantsEmail&&!emailPattern.test(login))return tell('loginStatus','Введи email для регистрации или выбери «Регистрация по логину без почты».');
+ const emailLogin=reg&&!device&&(wantsEmail||login.includes('@'));
+ if(emailLogin&&!emailPattern.test(login))return tell('loginStatus','Проверь адрес почты.');
  $('remedies').hidden=true;
  pendingAuth(true);tell('loginStatus',reg?'Создаём профиль…':'Входим…');
  let step='crypto';
@@ -2141,7 +2158,9 @@ if(sharedParams.get('shared')||sharedParams.get('link')){
  history.replaceState(null,'',location.pathname);
 }
 if(!mobileApp&&'serviceWorker' in navigator&&location.protocol==='https:'){
-  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>{
+  const hadController=!!navigator.serviceWorker.controller;let reloading=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!reloading){reloading=true;location.reload()}});
+  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});return navigator.serviceWorker.ready}).then(()=>{
     const span=document.querySelector('.mode');
     if(span)span.title='Интерфейс сохранён на устройстве';
   }).catch(()=>{});

@@ -1,6 +1,6 @@
 const HOME=self.registration.scope;
 const PREFIX='fep-music:'+HOME+':';
-const NAME=PREFIX+'c6e2ee8357afab';
+const NAME=PREFIX+'fep061-20261228-mailcloud';
 const files=["assets/bold.ttf", "assets/regular.ttf", "icon-192.png", "icon-512.png", "index.html", "music.css", "music.js", "lyrics.js", "lyrics.css", "updates.js", "updates.css", "manifest.webmanifest", "rework.css", "discovery.js", "access.js"].map(f=>new URL(f,HOME).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(NAME);
