@@ -40,7 +40,7 @@ export function mailProvider(c) {
     const from = validEmail(c.FEP_MAIL_FROM || '');
     if (secret && from && gmailURL(c.FEP_GMAIL_URL)) return 'gmail';
     if (secret && from && c.BREVO_API_KEY) return 'brevo';
-    if (secret && String(c.MAIL_RELAY_ENABLED) === '1' && relayOrigin(c)) return 'relay';
+    if (secret && (c.MAIL_RELAY_ENABLED === true || String(c.MAIL_RELAY_ENABLED) === '1') && relayOrigin(c)) return 'relay';
     return '';
 }
 export function mailReady(c) { return !!mailProvider(c); }
