@@ -3,7 +3,8 @@
 const Endpoint=(()=>{
   const saved='fep-server-070';
   const fallback='https://fep-music-online.woodsypansy256.chatgpt.site';
-  const suggested='https://c4.play2go.cloud:20039';
+  const discoverURL='https://segatop123top-sys.github.io/FEP-Music/server.json';
+  let suggested='https://acer-evanescence-dna-pupils.trycloudflare.com',discovered='';
   function valid(raw){
     try{
       const u=new URL(raw);
@@ -16,6 +17,17 @@ const Endpoint=(()=>{
     if(!app)return location.hostname==='segatop123top-sys.github.io'?fallback:'';
     try{return valid(localStorage.getItem(saved))}catch{return ''}
   }
+  async function discover(){
+    try{
+      const r=await fetch(discoverURL,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(7000)});
+      if(!r.ok)return;
+      const v=valid((await r.json())?.url);
+      if(!v)return;
+      discovered=v;
+      const d=$('pairSheet'),field=$('pairURL');
+      if(d?.open&&field&&(!field.value.trim()||valid(field.value.trim())===suggested))field.value=v;
+    }catch{}
+  }
   function mount(app){
     if(!app)return;
     const d=$('pairSheet'),field=$('pairURL'),apply=$('pairConfirm');
@@ -23,7 +35,8 @@ const Endpoint=(()=>{
     $('pairCloud').onclick=()=>{
       if(profile||busyAuth)return;
       $('secret').value='';$('confirm').value='';$('username').value='';
-      $('pairReset').hidden=!API;field.value=API||suggested;tell('pairInfo','');d.showModal();
+      if(!discovered)discover();
+      $('pairReset').hidden=!API;field.value=API||discovered||suggested;tell('pairInfo','');d.showModal();
     };
     $('pairClose').onclick=()=>d.close();
     const set=v=>{
@@ -49,5 +62,5 @@ const Endpoint=(()=>{
       finally{apply.disabled=false;field.disabled=false}
     };
   }
-  return {mount,value};
+  return {mount,value,discover};
 })();

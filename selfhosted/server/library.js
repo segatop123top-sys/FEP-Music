@@ -1,5 +1,5 @@
 import { social, totals } from './social.js';
-import { authorizeDelivery, confirmMail } from './confirm.js';
+import { authorizeDelivery, confirmMail, emailHash, finishSignup, mailReady, maskEmail, requestReset, sendSignupCode, validEmail, verifyResetCode, verifySignupCode } from './confirm.js';
 import { collections } from './collections.js';
 import { originGit, persistable, reply } from './catalog.js';
 import { identity } from './google.js';
@@ -9,6 +9,15 @@ const rand = (n = 32) => hex(crypto.getRandomValues(new Uint8Array(n)));
 const hash = async (s) => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(s))));
 const error = (reason, status = 400) => reply({ error: reason }, status);
 const forbidden = () => error('credentials', 401);
+// The first real account on a fresh self-hosted instance may claim the empty
+// moderation queue. Disable BOOTSTRAP_MODERATOR on a public multi-user server.
+export function ensureBootstrapModerator(db) {
+    if (db.prepare('SELECT 1 FROM roles WHERE moderator=1 LIMIT 1').first()) return false;
+    const oldest = db.prepare("SELECT id FROM profiles WHERE pending=0 ORDER BY created_ms ASC,id ASC LIMIT 1").first();
+    if (!oldest?.id) return false;
+    db.prepare('INSERT INTO roles(owner,moderator) VALUES(?,1) ON CONFLICT(owner) DO UPDATE SET moderator=1').bind(oldest.id).run();
+    return true;
+}
 async function verifyKey(proof, salt) {
     const k = await crypto.subtle.importKey('raw', encoder.encode(proof), 'PBKDF2', false, ['deriveBits']);
     const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: encoder.encode(salt), iterations: 100000 }, k, 256);
@@ -20,7 +29,7 @@ function equal(a, b) {
         d |= a.charCodeAt(i) ^ b.charCodeAt(i);
     return d === 0;
 }
-export async function library(req, db, googleClient = '', mail = {}) {
+export async function library(req, db, googleClient = '', mail = {}, bootstrapModerator = false) {
     const origin = req.headers.get('Origin');
     if (origin && origin !== originGit && origin !== new URL(req.url).origin && origin !== 'https://fep-music-online.woodsypansy256.chatgpt.site')
         return error('origin', 403);
@@ -73,10 +82,91 @@ export async function library(req, db, googleClient = '', mail = {}) {
         const row = await db.prepare('INSERT INTO library_limits(bucket,count,expires_ms) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1 RETURNING count').bind(bucket, now + minutes * 60000).first();
         return (row?.count || 0) <= limit;
     }
+    const ip = req.headers.get('CF-Connecting-IP') || '';
+    if (op === 'registerEmail') {
+        const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+        if (!validEmail(email) || email.split('@')[0].length > 64 || typeof body.name !== 'string' || typeof body.proof !== 'string' || !/^[a-f0-9]{64}$/.test(body.name) || !/^[a-f0-9]{64}$/.test(body.proof))
+            return error('format');
+        if (body.name !== await hash('FEP Music/v2/' + email))
+            return error('format');
+        if (!mailReady(mail)) return error('mail-off', 503);
+        const identifier = await hash('music:' + body.name);
+        if (!await allowed(identifier, 14, 5) || (ip && !await allowed('signup:' + ip, 12, 30)))
+            return error('wait', 429);
+        const address = await emailHash(mail, email);
+        const taken = await db.prepare('SELECT owner FROM verified_mail WHERE address_hash=?').bind(address).first();
+        if (taken) return error('mail-taken', 409);
+        let profile = await db.prepare('SELECT id,salt,verifier,pending FROM profiles WHERE identity_hash=?').bind(identifier).first();
+        let owner, created = false;
+        if (profile) {
+            if (!profile.pending) return error('exists', 409);
+            if (!equal(await verifyKey(body.proof, profile.salt || rand(24)), profile.verifier || ''))
+                return error('credentials', 401);
+            owner = profile.id;
+        } else {
+            owner = crypto.randomUUID();
+            const salt = rand(24), verifier = await verifyKey(body.proof, salt);
+            await db.prepare('INSERT INTO profiles(id,identity_hash,salt,verifier,created_ms,pending) VALUES(?,?,?,?,?,1)').bind(owner, identifier, salt, verifier, now).run();
+            created = true;
+        }
+        const ticket = crypto.randomUUID(), masked = maskEmail(email);
+        const result = await sendSignupCode(db, { owner, ticket, email, addressHash: address, masked }, mail, allowed, ip);
+        if (result.error) {
+            if (created) await db.prepare('DELETE FROM profiles WHERE id=? AND pending=1').bind(owner).run();
+            return error(result.error, result.status);
+        }
+        return reply({ pending: true, ticket, masked, created });
+    }
+    if (op === 'registerEmailVerify') {
+        const result = await verifySignupCode(db, body.ticket, body.code, mail);
+        if (result.error) return error(result.error, result.status);
+        const row = result.row;
+        const profile = await db.prepare('SELECT id,pending FROM profiles WHERE id=?').bind(row.owner).first();
+        if (!profile || !profile.pending) return error('expired');
+        const used = await db.prepare('SELECT owner FROM verified_mail WHERE address_hash=?').bind(row.address_hash).first();
+        if (used && used.owner !== row.owner) return error('mail-taken', 409);
+        const key = rand(), expires = now + 86400000;
+        try {
+            await db.batch([
+                db.prepare('UPDATE profiles SET pending=0 WHERE id=? AND pending=1').bind(row.owner),
+                db.prepare('INSERT INTO verified_mail(owner,address_hash,masked,verified_ms) VALUES(?,?,?,?) ON CONFLICT(owner) DO UPDATE SET address_hash=excluded.address_hash,masked=excluded.masked,verified_ms=excluded.verified_ms').bind(row.owner, row.address_hash, row.masked, now),
+                db.prepare('INSERT INTO library_keys(digest,owner,expires_ms) VALUES(?,?,?)').bind(await hash(key), row.owner, expires)
+            ]);
+        } catch {
+            return error('mail-taken', 409);
+        }
+        await finishSignup(db, row, mail);
+        if (bootstrapModerator) ensureBootstrapModerator(db);
+        return reply({ key, created: true, uploads: true, settings: await preferencesId(row.owner), expires });
+    }
+    if (op === 'resetRequest') {
+        const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+        const result = await requestReset(db, email, mail, allowed, ip);
+        if (result.error) return error(result.error, result.status);
+        return reply({ sent: true, ticket: result.ticket });
+    }
+    if (op === 'resetConfirm') {
+        if (typeof body.name !== 'string' || typeof body.proof !== 'string' || !/^[a-f0-9]{64}$/.test(body.name) || !/^[a-f0-9]{64}$/.test(body.proof))
+            return error('format');
+        const result = await verifyResetCode(db, body.ticket, body.code, mail);
+        if (result.error) return error(result.error, result.status);
+        const profile = await db.prepare('SELECT identity_hash,salt,verifier FROM profiles WHERE id=? AND pending=0').bind(result.owner).first();
+        if (!profile || !profile.verifier)
+            return error('no-password', 409);
+        if (await hash('music:' + body.name) !== profile.identity_hash)
+            return error('credentials', 401);
+        const salt = rand(24), verifier = await verifyKey(body.proof, salt);
+        const key = rand(), expires = now + 86400000;
+        await db.batch([
+            db.prepare('UPDATE profiles SET salt=?,verifier=? WHERE id=?').bind(salt, verifier, result.owner),
+            db.prepare('DELETE FROM library_keys WHERE owner=?').bind(result.owner),
+            db.prepare('INSERT INTO library_keys(digest,owner,expires_ms) VALUES(?,?,?)').bind(await hash(key), result.owner, expires)
+        ]);
+        return reply({ key, created: false, uploads: true, settings: await preferencesId(result.owner), expires, reset: true });
+    }
     if (['options', 'login', 'register', 'google'].includes(op)) {
         if (op === 'options' && !client)
             return reply({ google: '' });
-        const ip = req.headers.get('CF-Connecting-IP');
         if (ip && !await allowed('ip:' + ip, 45))
             return error('wait', 429);
         if (op === 'options') {
@@ -129,10 +219,12 @@ export async function library(req, db, googleClient = '', mail = {}) {
                 created = true;
             }
             else {
-                const u = await db.prepare('SELECT id,salt,verifier FROM profiles WHERE identity_hash=?').bind(identifier).first();
+                const u = await db.prepare('SELECT id,salt,verifier,pending FROM profiles WHERE identity_hash=?').bind(identifier).first();
                 const expected = await verifyKey(proof, u?.salt || rand(24));
                 if (!u || !equal(expected, u.verifier))
                     return forbidden();
+                if (u.pending)
+                    return error('pending', 403);
                 owner = u.id;
             }
         }
@@ -144,6 +236,7 @@ export async function library(req, db, googleClient = '', mail = {}) {
         ]);
         if (saved)
             await db.prepare('DELETE FROM library_keys WHERE digest=?').bind(await hash(saved)).run();
+        if (bootstrapModerator) ensureBootstrapModerator(db);
         return sessionReply({ key, created, expires, uploads: true, settings: await preferencesId(owner) }, body.remember === true ? key : '');
     }
     if (op === 'authorizeDelivery')

@@ -488,7 +488,8 @@ function search(append=false){
  const id=searchId,q=lastQuery=textQuery(),link=linkLike(q);
  if(!append){found=[];offset=0;$('list').scrollTop=0}else offset+=18;
  task=new AbortController();const signal=task.signal;
- const sources=link?['embed']:scope==='all'?(q?['audius','deezer']:['audius']):[scope];
+ // По умолчанию и в режиме «all» ищем только полные треки. Фрагменты Deezer — явный выбор.
+ const sources=link?['embed']:scope==='all'?['audius']:[scope];
  let blocks=[],failed=[],start=found.slice(),left=sources.length;
  more=false;resultsBusy=true;errorNote='';render();
  sources.forEach(async(src,i)=>{
@@ -920,7 +921,7 @@ function restoreFlow(){
  preferredSeed=typeof v.seed==='string'?v.seed:'';
  flavor=['match','new','slow','fast'].includes(v.flavor)?v.flavor:'match';
  $('flowGenre').value=v.genre||'';if($('flowGenre').selectedIndex<0)$('flowGenre').selectedIndex=0;
- $('flowClips').checked=v.clips!==false;
+ $('flowClips').checked=v.clips===true;
  recent=Array.isArray(v.recent)?v.recent.slice(0,55):[];
  flowDirty=true;flowFailures.clear();keepHome=false;
 }
@@ -1562,7 +1563,7 @@ function drawHome(){
  $('allReleases').hidden=items.length<=2;
  showSongs($('hotTracks'),homeSongs.slice(0,6),'online',homeLoading||!profile?'Загружаю каталог…':'Не удалось получить треки.');
  if(!homeLoading&&profile&&!homeSongs.length)$('hotTracks').append(makeBtn('Обновить',loadHome,'pill04','update'),makeBtn('Открыть файл',()=>$('files').click(),'pill04','add'));
- $('onAir').querySelector('h2').textContent=homeSongs[0]?.source==='deezer'?'В тренде · фрагменты':'Сейчас слушают';
+ $('onAir').querySelector('h2').textContent='Сейчас слушают';
  paintHero();
 }
 async function loadHome(){
@@ -1570,7 +1571,7 @@ async function loadHome(){
  if(navigator.onLine===false){homeLoading=false;drawHome();return}
  homeLoading=true;drawHome();
  const trending=async()=>{
-   for(const src of ['audius','deezer']){
+   for(const src of ['audius']){
      try{
        const r=src==='audius'&&profile?.device?await lookup(src,'',0,signal):await getJSON(API+'/api/search?src='+src,signal);
        if(signal.aborted)return;

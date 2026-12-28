@@ -1,7 +1,8 @@
 import http from 'node:http';
 import {createInterface} from 'node:readline';
-import {existsSync,readFileSync} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import {join} from 'node:path';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 process.umask(0o077);
 const local=process.argv.includes('--local');
@@ -16,7 +17,8 @@ const [major,minor]=process.versions.node.split('.').map(Number);
 const supported=major>=21;
 if(!supported)console.error('Выберите Node.js 21 или новее в настройках запуска и перезапустите сервер.');
 let server;
-if(!supported||(!local&&!env.PUBLIC_ORIGIN)){
+const tunnelMode=!local&&env.TUNNEL==='cloudflared';
+if(!supported||(!local&&!env.PUBLIC_ORIGIN&&!tunnelMode)){
   // Unconfigured installations expose only readiness, never the player or authentication.
   server=http.createServer({maxHeaderSize:4096,headersTimeout:8000,requestTimeout:10000},(req,res)=>{
     const health=req.method==='GET'&&req.url==='/api/health';
@@ -34,16 +36,45 @@ if(!supported||(!local&&!env.PUBLIC_ORIGIN)){
 }else{
   const {application,settings}=await import('./server/server.js');
   const {moderators,attachConsole}=await import('./server/operator.js');
+  if(tunnelMode)env.HOST='127.0.0.1';
   const config=settings(env);
   const instance=application(config);
   server=instance.server;
-  const count=moderators(instance.db,env.MODERATOR_IDS||'');
+  const count=moderators(instance.db,env.MODERATOR_IDS||'',config.bootstrapModerator);
   attachConsole(instance.db,server);
-  server.listen(config.port,config.host,()=>{
-    console.log('Started · FEP Music 0.7.0 · '+config.origin+' · Node '+process.version);
+  let stopping=false,tunnelChild=null;
+  server.listen(config.port,config.host,async()=>{
+    console.log('Started · FEP Music 0.7.0 · '+(tunnelMode?'локальный порт '+config.port:config.origin)+' · Node '+process.version);
     console.log('Файлы '+(config.limits.extended?'MP3, M4A, FLAC, WAV, Ogg':'MP3')+' · модераторов '+count);
     if(!count)console.log('Очередь публикаций ждёт назначения модератора. См. START-RU.md');
+    if(!tunnelMode)return;
+    const {ensureCloudflared,startCloudflared}=await import('./server/tunnel.js');
+    async function openTunnel(){
+      try{
+        const binary=await ensureCloudflared({download:env.TUNNEL_DOWNLOAD==='1'});
+        const tunnel=startCloudflared({port:config.port,binary});
+        const address=await tunnel.ready;
+        if(stopping){tunnel.stop();return}
+        tunnelChild=tunnel;
+        config.origin=address;
+        try{writeFileSync(join(config.folder,'tunnel-url.txt'),address+'\n',{mode:0o600})}catch{}
+        console.log('HTTPS-туннель готов: '+address);
+        console.log('Вход, почта и загрузки доступны по этому адресу. Ссылка живёт, пока работает процесс.');
+        tunnel.child.once('exit',()=>{
+          if(tunnelChild===tunnel)tunnelChild=null;
+          if(stopping)return;
+          console.log('Переподключаю HTTPS-туннель через 4 секунды…');
+          setTimeout(openTunnel,4000);
+        });
+      }catch(error){
+        console.error('HTTPS-туннель не запущен: '+(error?.message||'ошибка'));
+        if(env.TUNNEL_DOWNLOAD!=='1')console.error('Установите cloudflared в bin/ или включите TUNNEL_DOWNLOAD=1.');
+        if(!stopping)setTimeout(openTunnel,15000);
+      }
+    }
+    openTunnel();
   });
+  server.on('close',()=>{stopping=true;tunnelChild?.stop?.()});
 }
 server.once('close',()=>{process.stdin.destroy();process.stdin.unref?.()});
 for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>{process.stdin.pause();server.close()});

@@ -130,7 +130,7 @@ function refreshPlay(){
  if('mediaSession' in navigator){try{navigator.mediaSession.playbackState=on?'playing':'paused'}catch{}}
 }
 function plural(n,forms){return n+' '+forms[n%100>10&&n%100<15?2:n%10===1?0:n%10>=2&&n%10<=4?1:2]}
-let authMode='login',busyAuth=false,loginNonce=0,googleLoading;
+let authMode='login',busyAuth=false,loginNonce=0,googleLoading,pendingSignup=null,resetStage=false,resetTicket='',mailChanging=false;
 function openBox(id){if(!$(id).open)$(id).showModal()}
 function tell(el,msg){if(el==='loginStatus'&&!profile)el='loginFeedback';$(el).textContent=msg;$(el).hidden=!msg}
 async function request(op,fields={}){
@@ -167,7 +167,17 @@ function authError(e){
    damaged:'Данные профиля повреждены. Запись оставлена без изменений.',
    changed:'Профиль изменён в другом окне. Выйди и войди снова.',
    cloudOnly:'Для этого нужен вход в облачный аккаунт.',
-   start:'Сервер подтвердил вход, но плеер не запустился. Перезапусти приложение и выбери «Вход».'
+   start:'Сервер подтвердил вход, но плеер не запустился. Перезапусти приложение и выбери «Вход».',
+   'mail-off':'Отправка писем пока не подключена. Регистрация по почте временно недоступна.',
+   'mail-taken':'Этот адрес уже привязан к другому аккаунту.',
+   'mail-format':'Проверь адрес почты.',
+   'mail-failed':'Почтовый сервис не принял письмо. Попробуй позже.',
+   'bad-code':'Неверный код. Проверь шесть цифр.',
+   'expired':'Код устарел. Запроси новый.',
+   pending:'Регистрация ещё не завершена. Зарегистрируйся снова с тем же email и введи код из письма.',
+   already:'Этот адрес уже привязан.',
+   done:'Почта подтверждена.',
+   'no-password':'У этого аккаунта нет пароля: вход выполняется через Google.'
  })[e.message]||'Не удалось выполнить действие. Повтори попытку.';
 }
 function handleLibraryError(e,writing=false){
@@ -230,6 +240,7 @@ function gate(){
 }
 function clearProfile(){
  profile=null;loginNonce++;pendingAuth(false);localFlag('fep-remember6',false);
+ pendingSignup=null;resetStage=false;resetTicket='';
  cancelSearch();waveCtrl?.abort();homeTask?.abort();clearPlayer();
  recent04=[];history04=[];lastQuery='';found=[];tab='online';homeSongs=[];freshSongs=[];
  $('list').replaceChildren();$('newRail').replaceChildren();$('hotTracks').replaceChildren();
@@ -240,6 +251,7 @@ function clearProfile(){
 async function finishLogin(data,name){
  if(data.device?typeof data.device!=='function'||!/^device:[a-f0-9]{40}$/.test(data.key):!data.key||!/^(?:session:)?[a-f0-9]{64}$/.test(data.key))throw Error('invalid');
  profile={key:data.key,uploads:data.uploads===true,device:data.device||null,label:name,settings:data.settings||'temp-'+Date.now()};
+ pendingSignup=null;resetStage=false;resetTicket='';
  localFlag('fep-mode61',!!profile.device);localFlag(profile.device?'fep-device-used61':'fep-used6',true);
  localFlag('fep-remember6',!profile.device&&!API&&(data.key.startsWith('session:')||data.remembered===true));
  resetLibrary();document.body.classList.remove('locked');$('auth').setAttribute('aria-labelledby','accountTitle');
@@ -260,6 +272,7 @@ async function enter(){
 }
 function setMode(mode){
  if(busyAuth)return;
+ pendingSignup=null;resetStage=false;resetTicket='';
  authMode=mode;const reg=mode==='register';
  $('accessTitle').textContent=reg?'Создай аккаунт':'С возвращением';
  $('accessHint').textContent=reg?'Сохраняй любимое и собирай свой поток.':'Войди, чтобы продолжить слушать.';
@@ -270,6 +283,18 @@ function setMode(mode){
  $('secret').minLength=reg?10:1;
  $('confirmBox').hidden=!reg;$('confirm').required=reg;$('confirm').value='';$('secret').value='';
  $('submitLogin').textContent=reg?'Создать аккаунт':'Войти';tell('loginStatus','');showKind();
+ if(!mobileApp&&!onDevice)initGoogle();
+}
+function applyAuthStage(){
+ const verify=!!pendingSignup,reset=!verify&&resetStage;
+ $('accountForm').hidden=verify||reset;
+ $('signupVerifyForm').hidden=!verify;
+ $('resetForm').hidden=!reset;
+ $('forgot').hidden=verify||reset||authMode!=='login'||onDevice||!!API;
+ if(verify||reset)$('social').hidden=true;
+ $('rememberLine').hidden=verify||reset||onDevice||!!API;
+ $('remedies').hidden=true;
+ if(verify||reset)$('pairCloud').hidden=true;
 }
 function showKind(){
  const reg=authMode==='register';
@@ -278,14 +303,16 @@ function showKind(){
  $('changeKind').textContent=onDevice?'В облако':'На устройстве';
  $('accessTitle').textContent=reg?(onDevice?'Создай профиль':'Создай аккаунт'):'С возвращением';
  $('accessHint').textContent=onDevice?'Данные останутся здесь. Без облачной синхронизации.':reg?'Сохраняй любимое и собирай свой поток.':'Войди, чтобы продолжить слушать.';
- $('passHelp').textContent=onDevice?'Запомни пароль. Очистка данных удалит локальный профиль.':'Почту можно подтвердить в профиле. Сохрани пароль, сброса по письму пока нет.';
+ $('passHelp').textContent=onDevice?'Запомни пароль. Очистка данных удалит локальный профиль.':'Почту можно подтвердить в профиле. Для регистрации по почте введи email — придёт код. Сброс пароля доступен по привязанной почте.';
  $('submitLogin').textContent=onDevice?(reg?'Создать на устройстве':'Войти на устройстве'):(reg?'Создать аккаунт':'Войти');
  $('rememberLine').hidden=onDevice||!!API;
  $('remedies').hidden=true;
  if(onDevice)$('social').hidden=true;
+ applyAuthStage();
 }
 function changeKind(){
  if(busyAuth||profile)return;
+ pendingSignup=null;resetStage=false;resetTicket='';
  onDevice=!onDevice;loginNonce++;$('rememberMe').checked=false;
  if(!onDevice){
    $('secret').value='';$('confirm').value='';
@@ -313,7 +340,7 @@ async function loginProof(login,pass){
 }
 function pendingAuth(flag){
  busyAuth=flag;
- for(const btn of all('#auth button:not([data-close]):not(#loginApps),#accountForm input'))btn.disabled=flag;
+ for(const btn of all('#auth button:not([data-close]):not(#loginApps),#auth input'))btn.disabled=flag;
  $('accountForm').setAttribute('aria-busy',String(flag));
 }
 $('accountForm').onsubmit=async e=>{
@@ -324,6 +351,8 @@ $('accountForm').onsubmit=async e=>{
  if(authMode==='register'&&(pass.length<10||!pass.trim()))return tell('loginStatus','Придумай пароль от 10 символов.');
  if(authMode==='register'&&$('confirm').value!==pass)return tell('loginStatus','Пароли не совпадают.');
  const reg=authMode==='register',device=onDevice,remember=!device&&!API&&$('rememberMe').checked;
+ const emailLogin=reg&&!device&&login.includes('@');
+ if(emailLogin&&!/^[^\s@]+@(?:[a-z0-9-]+\.)+[a-z]{2,63}$/i.test(login))return tell('loginStatus','Проверь адрес почты.');
  $('remedies').hidden=true;
  pendingAuth(true);tell('loginStatus',reg?'Создаём профиль…':'Входим…');
  let step='crypto';
@@ -334,6 +363,18 @@ $('accountForm').onsubmit=async e=>{
    else{
      const proof=await loginProof(login,pass);
      if(attempt!==loginNonce)return;
+     if(emailLogin){
+       step='network';tell('loginStatus','Отправляем код на почту…');
+       data=await request('registerEmail',{name:proof.name,proof:proof.proof,email:login.normalize('NFKC').toLowerCase()});
+       if(attempt!==loginNonce)return;
+       if(!data.pending||!data.ticket)throw Error('invalid');
+       pendingSignup={ticket:data.ticket,masked:data.masked,login:login.normalize('NFKC').toLowerCase(),name:proof.name,proof:proof.proof,remember};
+       $('signupMailInfo').textContent='Код отправлен на '+data.masked+'. Введи его, чтобы завершить регистрацию.';
+       $('signupMailStatus').hidden=true;$('signupMailStatus').textContent='';
+       $('signupCode').value='';$('secret').value='';$('confirm').value='';
+       applyAuthStage();$('signupCode').focus();
+       return;
+     }
      step='network';tell('loginStatus',reg?'Регистрируем на сервере…':'Проверяем данные…');
      data=await request(authMode,proof);
      if(remember&&/^[a-f0-9]{64}$/.test(data.key||'')){
@@ -348,6 +389,88 @@ $('accountForm').onsubmit=async e=>{
    if(profile&&step==='start'){clearProfile();showIssue(Error('start'));return}
    showIssue(err.name==='Error'?err:Error(step));
  }finally{pendingAuth(false)}
+};
+function signupText(s){const el=$('signupMailStatus');el.textContent=s;el.hidden=!s}
+$('signupVerifyForm').onsubmit=async e=>{
+ e.preventDefault();if(busyAuth||!pendingSignup)return;
+ const p=pendingSignup,code=$('signupCode').value.trim(),attempt=loginNonce;
+ if(!/^\d{6}$/.test(code))return signupText('Введи шесть цифр из письма.');
+ pendingAuth(true);signupText('');
+ try{
+   const data=await request('registerEmailVerify',{ticket:p.ticket,code});
+   if(attempt!==loginNonce)return;
+   if(p.remember&&/^[a-f0-9]{64}$/.test(data.key||'')){
+     try{data.remembered=!!(await request('remember',{key:data.key})).ok}catch{data.missed=true}
+   }
+   pendingSignup=null;
+   await finishLogin(data,p.login);
+ }catch(err){if(attempt===loginNonce)signupText(authError(err))}
+ finally{pendingAuth(false)}
+};
+$('signupResend').onclick=async()=>{
+ if(busyAuth||!pendingSignup)return;
+ const p=pendingSignup,attempt=loginNonce;
+ pendingAuth(true);signupText('Отправляем код…');
+ try{
+   const data=await request('registerEmail',{name:p.name,proof:p.proof,email:p.login});
+   if(attempt!==loginNonce)return;
+   if(data.pending&&data.ticket){
+     pendingSignup={...p,ticket:data.ticket,masked:data.masked};
+     $('signupMailInfo').textContent='Код отправлен на '+data.masked+'.';
+     signupText('Письмо отправлено. Код действует 10 минут.');
+     $('signupCode').value='';$('signupCode').focus();
+   }
+ }catch(err){if(attempt===loginNonce)signupText(authError(err))}
+ finally{pendingAuth(false)}
+};
+$('signupCancel').onclick=()=>{
+ if(busyAuth)return;
+ pendingSignup=null;$('signupVerifyForm').reset();$('signupMailStatus').hidden=true;
+ setMode('register');$('username').focus();
+};
+$('forgot').onclick=()=>{
+ if(busyAuth)return;
+ pendingSignup=null;resetStage=true;resetTicket='';
+ $('resetForm').reset();$('resetCodeBox').hidden=true;$('resetSend').hidden=false;
+ tell('resetStatus','');applyAuthStage();$('resetEmail').focus();
+};
+$('resetBack').onclick=()=>{
+ if(busyAuth)return;
+ resetStage=false;resetTicket='';$('resetForm').reset();$('resetCodeBox').hidden=true;$('resetSend').hidden=false;
+ tell('resetStatus','');setMode('login');$('username').focus();
+};
+async function requestResetCode(){
+ if(busyAuth)return;
+ const email=$('resetEmail').value.trim().toLowerCase(),attempt=loginNonce;
+ if(!/^[^\s@]+@(?:[a-z0-9-]+\.)+[a-z]{2,63}$/i.test(email))return tell('resetStatus','Проверь адрес почты.');
+ pendingAuth(true);tell('resetStatus','Отправляем код…');
+ try{
+   const data=await request('resetRequest',{email});
+   if(attempt!==loginNonce)return;
+   resetTicket=data.ticket||'';$('resetCodeBox').hidden=false;$('resetSend').hidden=true;
+   $('resetCode').value='';$('resetCode').focus();
+   tell('resetStatus','Если адрес привязан, письмо отправлено. Код действует 10 минут.');
+ }catch(err){if(attempt===loginNonce)tell('resetStatus',authError(err))}
+ finally{pendingAuth(false)}
+}
+$('resetSend').onclick=requestResetCode;
+$('resetForm').onsubmit=async e=>{
+ e.preventDefault();if(busyAuth)return;
+ if($('resetCodeBox').hidden)return requestResetCode();
+ const login=$('resetLogin').value.trim(),pass=$('resetPass').value,attempt=loginNonce;
+ if(!/^[\p{L}\p{N}_.@+-]{3,120}$/u.test(login))return tell('resetStatus','Логин от 3 символов.');
+ if(!/^\d{6}$/.test($('resetCode').value.trim()))return tell('resetStatus','Введи шесть цифр из письма.');
+ if(pass.length<10||!pass.trim())return tell('resetStatus','Придумай пароль от 10 символов.');
+ if($('resetConfirm').value!==pass)return tell('resetStatus','Пароли не совпадают.');
+ pendingAuth(true);tell('resetStatus','Проверяем код и меняем пароль…');
+ try{
+   const proof=await loginProof(login,pass);if(attempt!==loginNonce)return;
+   const data=await request('resetConfirm',{ticket:resetTicket,code:$('resetCode').value.trim(),name:proof.name,proof:proof.proof});
+   if(attempt!==loginNonce)return;
+   resetStage=false;resetTicket='';$('resetForm').reset();$('resetCodeBox').hidden=true;$('resetSend').hidden=false;
+   await finishLogin(data,login);
+ }catch(err){if(attempt===loginNonce)tell('resetStatus',authError(err))}
+ finally{pendingAuth(false)}
 };
 function loadGsi(){
  if(!googleLoading)googleLoading=new Promise((ok,no)=>{
@@ -382,10 +505,10 @@ async function initGoogle(){
 $('account').onclick=()=>{
  if(!profile)setMode('login');
  updateProfileUI();openBox('auth');
- if(!profile&&!mobileApp&&!onDevice)initGoogle();if(profile&&!profile.device)mailPanel();
+ if(profile&&!profile.device)mailPanel();
 };
 $('auth').oncancel=e=>{if(!profile)e.preventDefault()};
-$('auth').onclose=()=>{if(!profile){openBox('auth');return}loginNonce++;$('accountForm').reset();$('mailForm').reset();$('verifyForm').reset();$('googleButton').replaceChildren()};
+$('auth').onclose=()=>{if(!profile){openBox('auth');return}loginNonce++;pendingSignup=null;resetStage=false;resetTicket='';$('accountForm').reset();$('mailForm').reset();$('verifyForm').reset();$('signupVerifyForm').reset();$('resetForm').reset();$('resetCodeBox').hidden=true;$('resetSend').hidden=false;$('googleButton').replaceChildren()};
 all('[data-auth]').forEach(x=>x.onclick=()=>setMode(x.dataset.auth));
 $('reveal').onclick=()=>{
  const el=$('secret');el.type=el.type==='password'?'text':'password';
@@ -490,7 +613,8 @@ function search(append=false){
  const id=searchId,q=lastQuery=textQuery(),link=linkLike(q);
  if(!append){found=[];offset=0;$('list').scrollTop=0}else offset+=18;
  task=new AbortController();const signal=task.signal;
- const sources=link?['embed']:scope==='all'?(q?['audius','deezer']:['audius']):[scope];
+ // По умолчанию и в режиме «all» ищем только полные треки. Фрагменты Deezer — явный выбор.
+ const sources=link?['embed']:scope==='all'?['audius']:[scope];
  if(!link&&Vault.enabled()&&['all','audius'].includes(scope))sources.push('upload');
  let blocks=[],failed=[],start=found.slice(),left=sources.length;
  more=false;resultsBusy=true;errorNote='';render();
@@ -691,10 +815,10 @@ $('fromLikes').onclick=()=>{openImport('');showPreview([...fav().values()].slice
 function mailText(s){tell('mailStatus',s)}
 async function mailPanel(){
  const p=profile;if(!p)return;
- $('mailForm').hidden=true;$('verifyForm').hidden=true;tell('verified','');mailText('Проверяем адрес…');
+ mailChanging=false;$('mailForm').hidden=true;$('verifyForm').hidden=true;$('changeMail').hidden=true;tell('verified','');mailText('Проверяем адрес…');
  try{
    const a=await request('contact',{key:p.key});if(profile!==p)return;
-   if(a.masked){tell('verified','✓ '+a.masked);mailText('Адрес подтверждён.');return}
+   if(a.masked){tell('verified','✓ '+a.masked);mailText('Адрес подтверждён.');$('changeMail').hidden=false;return}
    if(!a.ready){mailText('Привязка будет доступна после подключения отправителя писем.');return}
    $('mailForm').hidden=false;
    $('verifyForm').hidden=Date.now()-mailTime>600000;
@@ -702,14 +826,20 @@ async function mailPanel(){
  }catch{if(profile===p)mailText('Не удалось получить статус почты.')}
 }
 function mailError(e){
- return ({'bad-code':'Неверный код. Проверь шесть цифр.','mail-off':'Отправка пока не подключена.','mail-format':'Проверь адрес почты.',expired:'Код устарел или попытки закончились. Запроси новый.',already:'Этот адрес или профиль уже привязан.',wait:'Подожди перед повторной отправкой. Число запросов ограничено.','mail-failed':'Почтовый сервис не принял письмо. Попробуй позже.'})[e.message]||'Проверь подключение и повтори попытку.';
+ return ({'bad-code':'Неверный код. Проверь шесть цифр.','mail-off':'Отправка пока не подключена.','mail-format':'Проверь адрес почты.',expired:'Код устарел или попытки закончились. Запроси новый.',already:'Этот адрес или профиль уже привязан.','mail-taken':'Этот адрес уже привязан к другому аккаунту.',wait:'Подожди перед повторной отправкой. Число запросов ограничено.','mail-failed':'Почтовый сервис не принял письмо. Попробуй позже.'})[e.message]||'Проверь подключение и повтори попытку.';
 }
+$('changeMail').onclick=()=>{
+ if(busyAuth||!profile)return;
+ mailChanging=true;$('mailForm').hidden=false;$('mailForm').reset();$('verifyForm').hidden=true;
+ mailText('Введи новый адрес. Код придёт на него.');$('mailAddress').focus();
+};
 $('mailForm').onsubmit=async e=>{
  e.preventDefault();const p=profile;if(!p)return;
  if(Date.now()-mailTime<60000)return mailText('Повторная отправка через '+Math.ceil((60000-Date.now()+mailTime)/1000)+' с.');
  $('askCode').disabled=true;mailText('Отправляем письмо…');
  try{
-   const r=await request('sendCode',{key:p.key,email:$('mailAddress').value.trim()});if(p!==profile)return;
+   const fields={key:p.key,email:$('mailAddress').value.trim()};if(mailChanging)fields.change=true;
+   const r=await request('sendCode',fields);if(p!==profile)return;
    if(r.sent){mailTime=Date.now();$('verifyForm').hidden=false;$('mailCode').value='';$('mailCode').focus();mailText('Письмо отправлено на '+r.masked+'. Код действует 10 минут.');$('askCode').textContent='Отправить ещё раз'}
  }catch(err){if(profile===p)mailText(mailError(err))}
  finally{$('askCode').disabled=false}
@@ -925,7 +1055,7 @@ function restoreFlow(){
  preferredSeed=typeof v.seed==='string'?v.seed:'';
  flavor=['match','new','slow','fast'].includes(v.flavor)?v.flavor:'match';
  $('flowGenre').value=v.genre||'';if($('flowGenre').selectedIndex<0)$('flowGenre').selectedIndex=0;
- $('flowClips').checked=v.clips!==false;
+ $('flowClips').checked=v.clips===true;
  recent=Array.isArray(v.recent)?v.recent.slice(0,55):[];
  flowDirty=true;flowFailures.clear();keepHome=false;
 }
@@ -1576,7 +1706,7 @@ function drawHome(){
  $('allReleases').hidden=items.length<=2;
  showSongs($('hotTracks'),homeSongs.slice(0,6),'online',homeLoading||!profile?'Загружаю каталог…':'Не удалось получить треки.');
  if(!homeLoading&&profile&&!homeSongs.length)$('hotTracks').append(makeBtn('Обновить',loadHome,'pill04','update'),makeBtn('Открыть файл',()=>$('files').click(),'pill04','add'));
- $('onAir').querySelector('h2').textContent=homeSongs[0]?.source==='upload'?'От слушателей':homeSongs[0]?.source==='deezer'?'В тренде · фрагменты':'Сейчас слушают';
+ $('onAir').querySelector('h2').textContent=homeSongs[0]?.source==='upload'?'От слушателей':'Сейчас слушают';
  paintHero();
 }
 async function loadHome(){
@@ -1584,7 +1714,7 @@ async function loadHome(){
  if(navigator.onLine===false){homeLoading=false;drawHome();return}
  homeLoading=true;drawHome();
  const trending=async()=>{
-   for(const src of (Vault.enabled()?['audius','deezer','upload']:['audius','deezer'])){
+   for(const src of (Vault.enabled()?['audius','upload']:['audius'])){
      try{
        const r=src==='audius'&&profile?.device?await lookup(src,'',0,signal):await getJSON(API+'/api/search?src='+src,signal);
        if(signal.aborted)return;

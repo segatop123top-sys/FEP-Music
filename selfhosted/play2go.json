@@ -12,6 +12,11 @@
   "FREE_MIB": "1024",
   "CONVERSIONS": "1",
   "EXTENDED_AUDIO": "0",
+  "TUNNEL": "cloudflared",
+  "TUNNEL_DOWNLOAD": "1",
+  "MAIL_RELAY_ENABLED": "0",
+  "MAIL_RELAY_ORIGIN": "https://fep-music-online.woodsypansy256.chatgpt.site",
   "REQUIRE_MAIL": "0",
+  "BOOTSTRAP_MODERATOR": "1",
   "MODERATOR_IDS": ""
 }

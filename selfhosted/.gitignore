@@ -7,6 +7,8 @@ android/secret/
 *.jks
 *.p12
 node_modules/
+bin/cloudflared*
+.cloudflared/
 private/
 data-local/
 *.pem

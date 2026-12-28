@@ -95,10 +95,10 @@
 <div id="waveControls" hidden><div class="between"><label for="seed">На основе</label><select id="seed" aria-label="Основа потока"><option value="">Избранное</option></select></div>
 <div class="between"><label for="flowGenre">Жанр</label><select id="flowGenre"><option value="">Любой жанр</option>
 <option value="Pop">Поп</option><option value="Hip-Hop/Rap">Хип-хоп и рэп</option><option value="Rock">Рок и инди</option><option value="Electronic">Электроника</option><option value="R&B/Soul">R&amp;B и соул</option><option>House</option><option>Techno</option><option>Lo-Fi</option><option>Drum &amp; Bass</option><option>Metal</option><option>Jazz</option><option>Ambient</option><option>Classical</option></select></div>
-<label class="toggle6"><input id="flowClips" type="checkbox" checked>Дополнять фрагментами Deezer</label>
+<label class="toggle6"><input id="flowClips" type="checkbox">Дополнять фрагментами Deezer (30 с)</label>
 <div id="flavors"><button data-flavor="match" aria-pressed="true">Похожие</button><button data-flavor="new">Открытия</button><button data-flavor="slow">Спокойнее</button><button data-flavor="fast">Бодрее</button></div>
 <div class="between"><span id="waveNote" role="status"></span><button id="refreshWave">↻ Обновить</button></div></div>
-<div id="scopes"><button data-scope="all" aria-pressed="true">Все</button><button data-scope="audius">Целиком</button><button data-scope="deezer">Фрагменты</button><button id="communityScope" hidden data-scope="upload">От слушателей</button></div>
+<div id="scopes"><button data-scope="all" aria-pressed="true">Полные треки</button><button data-scope="deezer">Фрагменты 30 с</button><button id="communityScope" hidden data-scope="upload">От слушателей</button></div>
   <div class="between" id="quickImport" hidden><button id="fromLikes">Собрать плейлист</button><button id="copyLikes">Копировать список</button></div><div id="cloudNotice" hidden></div>
   <div class="resultHead"><h3 id="resultsLabel">Сейчас слушают</h3><span id="counter"></span></div>
   <div id="list" aria-label="Список треков"></div>
@@ -211,9 +211,9 @@
 </dialog>
 
 <dialog id="notice" aria-labelledby="infoTitle"><div class="head"><h2 id="infoTitle">О музыке и данных</h2><button data-close="notice" aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-<p>Audius даёт полные треки, открытые авторами. Deezer и Apple Music дают послушать фрагменты. Apple Music открывается во встроенном плеере. Для Spotify и SoundCloud поддерживаются публичные ссылки и официальные плееры.</p>
+<p>Поиск по умолчанию ищет полные треки: Audius и загрузки слушателей. Deezer и Apple Music дают только 30-секундные фрагменты и включаются отдельным фильтром «Фрагменты 30 с». Apple Music открывается во встроенном плеере. Для Spotify и SoundCloud поддерживаются публичные ссылки и официальные плееры.</p>
 <p>Профиль «На устройстве» доступен только в этом приложении или браузере. Логин и пароль этого профиля не отправляются на сервер. Избранное, списки и исключения шифруются на устройстве. После очистки данных или удаления приложения доступ к ним можно потерять. Для облачной синхронизации, почты и сообщества нужен отдельный вход через сервер.</p>
-<p>Поисковые запросы отправляются музыкальным сервисам. Для обычного входа браузер вычисляет хеш логина и ключ на основе пароля. На сервере сохраняются хеш логина и данные для проверки ключа. При открытии текста онлайн-песни её название и исполнитель передаются в LRCLIB. Автопоиск отключается в меню текста. Для файлов с устройства поиск запускается вручную. Если привязка доступна, для отправки кода адрес передаётся почтовому сервису Google или Brevo. В профиле сохраняются маска и хеш подтверждённого адреса. При импорте отправляются ссылки и названия треков. Для подбора музыки используются исполнители и жанры. После входа на сервере хранятся плейлисты, исключения из потока и список избранного с названиями, обложками и источниками. Локальные файлы остаются на устройстве. В разделе «Загрузки» выбранный файл, его название, исполнитель и жанр передаются на сервер. До отправки на проверку доступ к треку есть только у владельца и оператора сервера. После одобрения данные трека появятся в поиске, запись смогут слушать другие пользователи. Загрузки можно удалить. Для загруженных треков поиск текста запускается вручную. Параметры потока и недавние идентификаторы треков сохраняются в браузере отдельно для каждого профиля.</p>
+<p>Поисковые запросы отправляются музыкальным сервисам. Для обычного входа браузер вычисляет хеш логина и ключ на основе пароля. На сервере сохраняются хеш логина и данные для проверки ключа. При открытии текста онлайн-песни её название и исполнитель передаются в LRCLIB. Автопоиск отключается в меню текста. Для файлов с устройства поиск запускается вручную. При регистрации по почте, привязке адреса или сбросе пароля адрес передаётся почтовому сервису Google, Brevo или временному почтовому шлюзу FEP Music. В профиле сохраняются маска и хеш подтверждённого адреса; для входа по почте также сохраняется проверочный ключ пароля. При импорте отправляются ссылки и названия треков. Для подбора музыки используются исполнители и жанры. После входа на сервере хранятся плейлисты, исключения из потока и список избранного с названиями, обложками и источниками. Локальные файлы остаются на устройстве. В разделе «Загрузки» выбранный файл, его название, исполнитель и жанр передаются на сервер. До отправки на проверку доступ к треку есть только у владельца и оператора сервера. После одобрения данные трека появятся в поиске, запись смогут слушать другие пользователи. Загрузки можно удалить. Для загруженных треков поиск текста запускается вручную. Параметры потока и недавние идентификаторы треков сохраняются в браузере отдельно для каждого профиля.</p>
 <p>Вход действует до перезагрузки страницы. Если выбрать «Запомнить на сутки», защищённый файл cookie позволяет восстановить вход на этом устройстве в течение 24 часов. Войти повторно можно под тем же логином. Удалить профиль вместе с лайками можно из окна аккаунта.</p><small>Чтобы удалить запись из избранного, нажми на закрашенное сердце. Перед передачей устройства другому человеку выйди из аккаунта.</small><p>В сообщество можно вступить по желанию. Участники видят ник, имя, цвет профиля и сообщения. В статистике учитываются активность, число и длительность прослушиваний участников. Ведущий комнаты передаёт участникам название и позицию общего трека. Свои сообщения можно удалить. Для выхода открой профиль сообщества.</p></dialog>
 <dialog id="auth" aria-labelledby="accountTitle">
 <div class="head"><h2 id="accountTitle">Мой аккаунт</h2><button data-close="auth" aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -226,11 +226,41 @@
     <label for="username">Логин или почта</label><input id="username" name="username" placeholder="Например, musicfan" autocomplete="username" autocorrect="off" autocapitalize="off" spellcheck="false" minlength="3" maxlength="120" required>
     <label for="secret">Пароль</label><div class="pwd"><input id="secret" type="password" placeholder="Твой пароль" autocomplete="current-password" maxlength="128" required><button type="button" id="reveal">Показать</button></div>
     <div id="confirmBox" hidden><label for="confirm">Повтори пароль</label><input type="password" id="confirm" autocomplete="new-password" maxlength="128">
-    <small id="passHelp">Почту можно подтвердить в профиле. Сохрани пароль, сброса по письму пока нет.</small></div>
+    <small id="passHelp">Почту можно подтвердить в профиле. Для регистрации по почте введи email — придёт код. Сброс пароля доступен по привязанной почте.</small></div>
+    <button type="button" id="forgot" class="pill04 light">Забыли пароль?</button>
     <label class="toggle6" id="rememberLine"><input type="checkbox" id="rememberMe">Запомнить на сутки</label>
     <div role="status" id="loginFeedback" hidden></div>
     <div id="remedies" hidden><button type="button" id="tryLocal">На устройстве</button><button type="button" id="useLogin">Перейти ко входу</button></div>
     <button id="submitLogin"  class="primary" type="submit">Войти</button>
+  </form>
+  <form id="signupVerifyForm" method="post" hidden>
+    <p id="signupMailInfo" class="muted"></p>
+    <label for="signupCode">6 цифр из письма</label>
+    <input id="signupCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+    <div role="status" id="signupMailStatus" hidden></div>
+    <button id="signupVerify" class="primary" type="submit">Подтвердить почту</button>
+    <button id="signupResend" type="button" class="pill04">Отправить код ещё раз</button>
+    <button id="signupCancel" type="button" class="pill04 light">Изменить данные</button>
+  </form>
+  <form id="resetForm" method="post" hidden>
+    <h2>Восстановление входа</h2>
+    <p id="resetHint" class="muted">Укажи почту, привязанную к аккаунту. Пришлём код подтверждения.</p>
+    <label for="resetEmail">Почта</label>
+    <input id="resetEmail" type="email" autocomplete="email" maxlength="254" required>
+    <button type="button" id="resetSend" class="primary">Получить код</button>
+    <div id="resetCodeBox" hidden>
+      <label for="resetCode">6 цифр из письма</label>
+      <input id="resetCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <label for="resetLogin">Логин, как при входе</label>
+      <input id="resetLogin" autocomplete="username" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="120" required>
+      <label for="resetPass">Новый пароль</label>
+      <input id="resetPass" type="password" autocomplete="new-password" maxlength="128" required>
+      <label for="resetConfirm">Повтори пароль</label>
+      <input id="resetConfirm" type="password" autocomplete="new-password" maxlength="128" required>
+      <button type="submit" id="resetApply" class="primary">Сменить пароль и войти</button>
+    </div>
+    <div role="status" id="resetStatus" hidden></div>
+    <button type="button" id="resetBack" class="pill04 light">Назад ко входу</button>
   </form>
   <div id="social" hidden><div class="divider">или</div><div id="googleButton"></div><small id="googleInfo">Первый вход через Google создаст отдельный профиль с пустым избранным.</small></div>
 <button type="button" id="pairCloud" hidden>Сервер</button><div id="entryLinks"><button id="loginPrivacy">О данных</button><button id="loginApps">Скачать приложение</button><button id="loginCheck" hidden>Обновления</button></div></div>
@@ -252,6 +282,7 @@
  <button id="verifyBtn" type="submit">Подтвердить</button>
 </form>
 <small id="mailStatus" role="status"></small>
+<button type="button" id="changeMail" class="pill04" hidden>Изменить почту</button>
 </section>
 
 <button id="logout">Выйти из аккаунта</button><button id="erase">Удалить профиль</button>
