@@ -1,0 +1,13 @@
+.env
+data/
+backups/
+android/release/
+android/sdk/
+android/secret/
+*.jks
+*.p12
+node_modules/
+private/
+data-local/
+*.pem
+*.key

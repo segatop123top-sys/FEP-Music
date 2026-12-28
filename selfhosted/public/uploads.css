@@ -1,0 +1,76 @@
+/* FEP Music – community library */
+#mineGrid .cloudTile{
+ background:repeating-radial-gradient(ellipse at 86% 130%,transparent 0 7%,#abffde29 7.5% 7.9%),
+ radial-gradient(ellipse at 82% 112%,#85f6c6 0%,#008e86 33%,transparent 71%),
+ linear-gradient(138deg,#141c36,#194552 68%,#166655)
+}
+#mineGrid .cloudTile .ico{width:35%;height:35%;stroke-width:1.55;filter:drop-shadow(0 6px 9px #00564377)}
+.cloudHeader{display:flex;flex-flow:row wrap;gap:17px 26px;align-items:center;margin:0 0 20px;
+ padding:23px 24px;border:1px solid #90f3d529;border-radius:22px;overflow:hidden;
+ background:repeating-radial-gradient(ellipse 42% 140% at 108% -35%,transparent 0 11%,#79fbce12 11.6% 12.1%),linear-gradient(113deg,#12312f,#12212d)}
+.cloudHeader h2{font-size:clamp(21px,4vw,25px);letter-spacing:-.7px}
+.cloudIntro{flex:1 1 200px;min-width:0}
+.cloudActions,.cloudSize,.private7,.summary7{display:flex;gap:10px;align-items:center}
+.cloudActions{flex-wrap:wrap}
+.cloudSize{margin:12px 0 7px;justify-content:space-between;font-size:13px;font-variant-numeric:tabular-nums;color:#c1d9d4;max-width:380px}
+.cloudHeader progress,.send7 progress{display:block;height:5px;width:100%;max-width:380px;appearance:none;background:#dffaff21;border:0;border-radius:10px;overflow:hidden;accent-color:var(--mint)}
+.cloudHeader progress::-webkit-progress-bar,.send7 progress::-webkit-progress-bar{background:transparent}
+.cloudHeader progress::-webkit-progress-value,.send7 progress::-webkit-progress-value{background:var(--mint);border-radius:8px}
+.pill04.mint7{background:var(--mint);color:#08241c;font-weight:800;border-color:transparent}
+.pill04.mint7:hover{background:#a2ffe1}
+.cloudActions .circle{background:#ffffff0a}
+.cloudBlank{padding:36px 0 32px;text-align:center;max-width:320px;margin:auto}
+.cloudBlank>span,.symbol7{display:grid;place-items:center;width:54px;height:54px;color:var(--mint);border-radius:17px;background:#67ffd411}
+.cloudBlank>span{margin:0 auto 15px}
+.cloudBlank .ico,.symbol7 .ico{width:28px;height:28px}
+.cloudBlank h3{font-size:18px;letter-spacing:-.35px}
+.cloudHint,.cloudBlank p{font-size:14px;color:#aab8c5;line-height:1.6;margin:8px 0}
+.cloudMenu{min-width:40px;font-size:14px;color:#b1bfcb;letter-spacing:1px}
+.cloudMenu:hover{background:var(--layer)}
+.cloudId{margin-top:22px;border-top:var(--thin);padding:16px 3px;color:var(--soft);font-size:12px;overflow-wrap:anywhere}
+.cloudId summary{cursor:pointer}
+.cloudId code{display:block;padding:9px 0;color:#e3ebe9;font-size:14px;user-select:all}
+dialog#vaultSheet,dialog#pairSheet{background:#11191f;border-color:#fff1;overflow-y:auto;scrollbar-width:thin}
+#vaultSheet .sheetHead,#pairSheet .sheetHead{background:#11191ff5}
+#vaultBody,.send7,#pairSheet[open]{display:flex;flex-direction:column;gap:14px;min-width:0}
+#vaultBody .option04{background:#1b2731;border-radius:15px}
+#vaultBody .option04 span:first-child{background:#233542;color:var(--mint)}
+#vaultBody .option04 b{overflow-wrap:anywhere}
+#vaultBody .option04+.option04:before{display:none}
+#vaultBody .pill04,#pairSheet .pill04{width:100%;min-height:47px}
+.pick7{width:100%;padding:17px 14px;gap:14px;border:1px dashed #7cf1c985;background:linear-gradient(105deg,#163d36,#14272e);text-align:left;justify-content:flex-start;border-radius:18px}
+.pick7 .symbol7{flex-shrink:0;width:46px;height:46px;border-radius:14px}
+.pick7>span:last-child,.summary7>div{min-width:0}
+.pick7 b,.pick7 small,.summary7 b,.summary7 div>span{display:block}
+.pick7 b,.summary7 b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick7 small,.summary7 div>span{font-size:13px;color:#b6c8c8;font-weight:400;margin-top:5px;line-height:1.45;overflow-wrap:anywhere}
+.field7{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:#dbe9eb}
+.field7 input{display:block;width:100%;color:#fff;font-size:16px;font-weight:400;background:#0b131b;border:1px solid #27333c;border-radius:13px;height:45px;padding:0 13px}
+.field7 input:focus{outline:2px solid #7cf1c97a;outline-offset:0}
+.field7 input::placeholder{color:#8395a4}
+.private7,.check7{display:flex;align-items:flex-start;line-height:1.45;gap:11px;font-size:13px}
+.private7{color:#adc0c8;padding:3px 1px}
+.private7 .ico{width:17px;height:17px;color:var(--mint);margin-top:2px}
+.check7{cursor:pointer;color:#e3edef}
+.check7 input{accent-color:var(--mint);margin:0;flex-shrink:0;width:19px;height:19px}
+#vaultStatus,#pairInfo,.flag7,.error7{color:#ffc3b5;font-size:14px;padding:10px 12px;border-radius:12px;background:#fb917214;margin-top:12px;overflow-wrap:anywhere}
+.sendStatus{color:var(--mint);font-size:14px}
+.sendStatus:empty{display:none}
+#pairCloud{width:100%;color:var(--mint);font-size:13px;margin:6px 0 0;overflow-wrap:anywhere}
+#pairSheet p{line-height:1.5}
+@media(max-width:620px){
+ .cloudHeader{padding:18px 17px}
+ .cloudIntro{flex-basis:100%}
+ .cloudActions{width:100%;gap:7px}
+ .cloudActions .pill04{flex:1;min-width:min-content;padding-inline:12px}
+ .cloudHeader progress,.cloudSize{max-width:none}
+ .cloudRow{padding-inline:0;gap:1px}
+ .cloudRow .pick{gap:9px}
+ .cloudRow .heart{margin:0;width:34px}
+ .cloudRow .cloudMenu{min-width:34px}
+}
+@media(max-width:365px){.cloudRow .dur,.row:has(.cloudMenu) .dur{display:none}.cloudActions .pill04{font-size:13px;padding:0 8px}.pick7{gap:10px;padding:13px 10px}.cloudActions .pill04 .ico{display:none}}
+#mineGrid .catalogTile{background:repeating-radial-gradient(circle at 22% 95%,transparent 0 9%,#b5caff24 9.5% 10.1%),radial-gradient(ellipse at 30% 102%,#ca9fff,#5554ba 42%,#1b1b42 84%)}
+#mineGrid .downTile{background:radial-gradient(circle at 85% 99%,#2d5472,transparent 71%),linear-gradient(130deg,#232933,#10151c)}
+#subContent code.cloudId{user-select:all;display:block;padding:4px 0;margin-top:0;font-size:15px;color:var(--mint)}
+#vaultBody .send7 label.field7{margin:0}

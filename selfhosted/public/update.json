@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "packageName": "com.fepmods.music.online",
+  "versionCode": 9,
+  "versionName": "0.7.0",
+  "minSdk": 26,
+  "size": 493251,
+  "sha256": "c1ebbe4f4f2338c7f0713f5bc395d1f1662d1f562d684f7acf52807c13924ded",
+  "notes": "Личные MP3, общий каталог после проверки и управление загрузками. Подключение нового сервера через кнопку «Сервер» при входе. Нужен активный сервер FEP Music 0.7 с HTTPS.",
+  "signature": "vOsRlQtKBg/zezs/wvWTXqBgO3laSO8Auz3JtLErbiRtxfZwKYrgpBUBxvrG3f994TNXanqIzZotNL5YX7sk/+e1Wz6oROyppD0qwQWMunsOq1U0OfZ+UZ5/ZYu9Ei/FVMOV8Am8H9rUhEeJHe6lEdnThP9Wt9Cisq6/jdQm4+7/M1vGTVRRKSoma0Tn9IiOXc5LvaKzukrrB582YGYYYIJhEy2OiUmaJEWaJVbxY7Px86OYuk6dPFgAcySGT3TiAHs3CSJ3fOFIcKpvEbbYi5mIx3qKwm7GIA3+sqgWlOpdSpzHrsbJieikwt2uOAgFuxItB3atUJuiFvJsKBWzAFMkK5E0T0/DXwXJunsmE6Pz+5SLkTojv8X4EVX2ZjSlt89t4p4Ly5nF2uoZRlhjmW8xeqYDyD+22/2Nq7alB175xi9KxlR/eRs/qIaZNQ2E6jtIUkWA4MwpxHHhplmEVHALJLMyMq+83TRogXnij8InK1fzEev0vqkqsEQp0h4d"
+}

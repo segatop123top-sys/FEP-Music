@@ -8,6 +8,7 @@
   <a href="https://github.com/segatop123top-sys/FEP-Music/stargazers"><img alt="Звёзды" src="https://img.shields.io/github/stars/segatop123top-sys/FEP-Music?style=flat-square&amp;label=%D0%97%D0%B2%D1%91%D0%B7%D0%B4%D1%8B&amp;color=FFA568"></a>
   <a href="https://github.com/segatop123top-sys/FEP-Music/network/members"><img alt="Форки" src="https://img.shields.io/github/forks/segatop123top-sys/FEP-Music?style=flat-square&amp;label=%D0%A4%D0%BE%D1%80%D0%BA%D0%B8&amp;color=FFA568"></a>
   <a href="https://github.com/segatop123top-sys/FEP-Music"><img alt="Версия" src="https://img.shields.io/badge/version-0.6.1-FFA568?style=flat-square"></a>
+  <a href="selfhosted/"><img alt="Сервер 0.7.0" src="https://img.shields.io/badge/server-0.7.0-38BDF8?style=flat-square"></a>
   <a href="https://segatop123top-sys.github.io/FEP-Music/"><img alt="Веб-плеер" src="https://img.shields.io/badge/Web-PWA-7CF1C9?style=flat-square&amp;logo=googlechrome&amp;logoColor=0b1114"></a>
   <img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-3DDC84?style=flat-square&amp;logo=android&amp;logoColor=white">
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%2F11-0078D6?style=flat-square&amp;logo=windows&amp;logoColor=white">
@@ -25,6 +26,7 @@
   <a href="#-скачать">Скачать</a> ·
   <a href="#-возможности">Возможности</a> ·
   <a href="#-установка-на-android-и-windows">Установка</a> ·
+  <a href="#-свой-сервер-070">Свой сервер</a> ·
   <a href="#-разработка">Разработка</a>
 </p>
 
@@ -51,6 +53,20 @@
 | 💻 Windows 10/11 | [Офлайн-плеер 0.1.0](https://github.com/segatop123top-sys/FEP-Music/raw/refs/heads/main/downloads/FEP-Music-Setup-0.1.0-x64.exe) | Локальные файлы и демотреки; нужен WebView2 |
 | 🧩 Исходники Android | [FEP-Music-Android-source.zip](FEP-Music-Android-source.zip) | Исходники Android-приложения |
 | 📦 Зеркало APK | [fep-music-online…/FEP-Music.apk](https://fep-music-online.woodsypansy256.chatgpt.site/FEP-Music.apk) | Резервная ссылка |
+| 🖥️ Свой сервер 0.7.0 | [selfhosted/](selfhosted/) | Node.js 21+, SQLite, загрузки и модерация; нужен HTTPS |
+
+## 🖥️ Свой сервер 0.7.0
+
+В папке [`selfhosted/`](selfhosted/) лежит полный self-hosted сервер FEP Music 0.7.0: Node.js API, SQLite, загрузки, модерация, Android-клиент и веб-плеер. Он работает на **Node.js 21+** — в том числе на Play2Go CODING-2 с Node 21 — благодаря `node-sqlite3-wasm`.
+
+- [Инструкция по запуску и деплою](selfhosted/START-RU.md)
+- [Исходники сервера](selfhosted/server/)
+- [Веб-клиент 0.7.0](selfhosted/public/)
+- [Android-исходники](selfhosted/android/)
+- [Конфигурация Play2Go](selfhosted/play2go.json)
+
+> [!IMPORTANT]
+> Для входа, регистрации и загрузок нужен HTTPS с доверенным сертификатом. Без него сервер намеренно работает только в диагностическом режиме. Play2Go выдаёт только `c4.play2go.cloud:20039` без TLS, поэтому для полноценного запуска нужен домен/прокси с HTTPS или другой хостинг с TLS.
 
 ## 🚀 FEP Music 0.6.1
 
@@ -165,4 +181,3 @@ Windows устанавливает плеер в профиль пользова
 GitHub Pages раздаёт интерфейс из корня ветки main. Для запросов медиатеки, Deezer и метаданных ссылок нужен отдельный сервер. Открытие файлов без сервера подходит для тестов локальной музыки. Поддержка Google Identity Services активируется при настройке веб-клиента Google на сервере.
 
 При использовании материалов проекта просим сохранить упоминание **FEP mods**. Шрифт Manrope распространяется по [SIL Open Font License](assets/OFL.txt).
-

@@ -1,0 +1,17 @@
+{
+  "PORT": "20039",
+  "HOST": "0.0.0.0",
+  "PUBLIC_ORIGIN": "",
+  "TLS_CERT": "",
+  "TLS_KEY": "",
+  "DATA_DIR": "./data",
+  "FILE_MIB": "15",
+  "USER_MIB": "100",
+  "TRACKS": "40",
+  "CAPACITY_MIB": "4096",
+  "FREE_MIB": "1024",
+  "CONVERSIONS": "1",
+  "EXTENDED_AUDIO": "0",
+  "REQUIRE_MAIL": "0",
+  "MODERATOR_IDS": ""
+}
