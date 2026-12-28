@@ -1,11 +1,11 @@
-'use strict';
+﻿'use strict';
 // Web deployments are same-origin. A tester must explicitly select a server in the Android app.
 const Endpoint=(()=>{
   const saved='fep-server-070';
   const autoKey='fep-server-070-auto';
   const fallback='https://fep-music-online.woodsypansy256.chatgpt.site';
   const discoverURL='https://segatop123top-sys.github.io/FEP-Music/server.json';
-  let suggested='https://acer-evanescence-dna-pupils.trycloudflare.com',discovered='';
+  let suggested='https://visited-characters-salvation-machine.trycloudflare.com',discovered='';
   function valid(raw){
     try{
       const u=new URL(raw);

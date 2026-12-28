@@ -1,6 +1,6 @@
 import http from 'node:http';
 import {createInterface} from 'node:readline';
-import {existsSync,readFileSync,writeFileSync} from 'node:fs';
+import {appendFileSync,existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
@@ -42,7 +42,8 @@ if(!supported||(!local&&!env.PUBLIC_ORIGIN&&!tunnelMode)){
   server=instance.server;
   const count=moderators(instance.db,env.MODERATOR_IDS||'',config.bootstrapModerator);
   attachConsole(instance.db,server);
-  let stopping=false,tunnelChild=null;
+    let stopping=false,tunnelChild=null;
+    const logTunnel=line=>{try{appendFileSync(join(config.folder,'tunnel.log'),new Date().toISOString()+' '+line+'\n',{mode:0o600})}catch{}};
   server.listen(config.port,config.host,async()=>{
     console.log('Started · FEP Music 0.7.0 · '+(tunnelMode?'локальный порт '+config.port:config.origin)+' · Node '+process.version);
     console.log('Файлы '+(config.limits.extended?'MP3, M4A, FLAC, WAV, Ogg':'MP3')+' · модераторов '+count);
@@ -52,13 +53,14 @@ if(!supported||(!local&&!env.PUBLIC_ORIGIN&&!tunnelMode)){
     async function openTunnel(){
       try{
         const binary=await ensureCloudflared({download:env.TUNNEL_DOWNLOAD==='1'});
-        const tunnel=startCloudflared({port:config.port,binary});
+        const tunnel=startCloudflared({port:config.port,binary,logFile:join(config.folder,'tunnel.log')});
         const address=await tunnel.ready;
         if(stopping){tunnel.stop();return}
         tunnelChild=tunnel;
         config.origin=address;
         try{writeFileSync(join(config.folder,'tunnel-url.txt'),address+'\n',{mode:0o600})}catch{}
         console.log('HTTPS-туннель готов: '+address);
+        logTunnel('tunnel ready '+address);
         console.log('Вход, почта и загрузки доступны по этому адресу. Ссылка живёт, пока работает процесс.');
         tunnel.child.once('exit',()=>{
           if(tunnelChild===tunnel)tunnelChild=null;
@@ -67,6 +69,7 @@ if(!supported||(!local&&!env.PUBLIC_ORIGIN&&!tunnelMode)){
           setTimeout(openTunnel,4000);
         });
       }catch(error){
+        logTunnel('tunnel start failed: '+(error?.message||'ошибка'));
         console.error('HTTPS-туннель не запущен: '+(error?.message||'ошибка'));
         if(env.TUNNEL_DOWNLOAD!=='1')console.error('Установите cloudflared в bin/ или включите TUNNEL_DOWNLOAD=1.');
         if(!stopping)setTimeout(openTunnel,15000);

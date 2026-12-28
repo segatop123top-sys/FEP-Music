@@ -1,6 +1,6 @@
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs';
+import {appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 
@@ -38,8 +38,9 @@ export async function ensureCloudflared({download=false,log=console}={}){
   return target;
 }
 
-export function startCloudflared({port,binary,log=console}){
+export function startCloudflared({port,binary,log=console,logFile=''}){
   let child,settled=false,stopped=false;
+  const write=line=>{if(!logFile)return;try{appendFileSync(logFile,new Date().toISOString()+' '+line+'\n',{mode:0o600})}catch{}};
   let resolveReady,rejectReady;
   const ready=new Promise((resolve,reject)=>{resolveReady=resolve;rejectReady=reject});
   let last='';
@@ -48,12 +49,14 @@ export function startCloudflared({port,binary,log=console}){
     settled=true;rejectReady(Error('HTTPS-туннель не запустился за 45 секунд'+(last?': '+last.slice(-400):'')));
     try{child?.kill('SIGTERM')}catch{}
   },45000);
-  child=spawn(binary,['tunnel','--url','http://127.0.0.1:'+port,'--no-autoupdate','--protocol','http2'],
-    {stdio:['ignore','pipe','pipe'],env:{...process.env,HOME:join(root,'.cloudflared'),TUNNEL_TRANSPORT_PROTOCOL:'http2'}});
+  const protocol=process.env.TUNNEL_PROTOCOL||'auto';
+  child=spawn(binary,['tunnel','--url','http://127.0.0.1:'+port,'--no-autoupdate','--protocol',protocol],
+    {stdio:['ignore','pipe','pipe'],env:{...process.env,HOME:join(root,'.cloudflared'),TUNNEL_TRANSPORT_PROTOCOL:protocol}});
   const onData=chunk=>{
     for(const line of String(chunk).split(/\r?\n/)){
       if(!line.trim())continue;
       last=line;
+      write(line);
       log.log('cloudflared: '+line.replace(/^.*?\b(?:INF|WRN|ERR)\b\s*/,''));
       const match=line.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/i);
       if(match&&!settled){
@@ -63,9 +66,11 @@ export function startCloudflared({port,binary,log=console}){
   };
   child.stdout.on('data',onData);child.stderr.on('data',onData);
   child.on('error',error=>{
+    write('spawn error: '+error.message);
     if(settled)return;settled=true;clearTimeout(timer);rejectReady(Error('cloudflared: '+error.message));
   });
   child.on('exit',(code,signal)=>{
+    write('exit code='+code+' signal='+signal);
     if(!settled){settled=true;clearTimeout(timer);rejectReady(Error('cloudflared завершился до подключения'+(last?': '+last.slice(-400):'')))}
     if(stopped)return;
     log.error('HTTPS-туннель закрыт'+(signal?' ('+signal+')':' (код '+code+')'));

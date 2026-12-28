@@ -26,7 +26,7 @@ node index.js --local
 
 Если своего домена нет, включите `TUNNEL=cloudflared` и `TUNNEL_DOWNLOAD=1` (или положите исполняемый `bin/cloudflared-linux-amd64`). Сервер слушает только `127.0.0.1`, а `cloudflared` публикует его по адресу `https://*.trycloudflare.com`. Адрес пишется в `data/tunnel-url.txt` и в консоль. Это временный адрес: после перезапуска процесса он меняется. Для постоянного адреса нужен свой домен/TLS или именованный туннель.
 
-Текущий запуск: [acer-evanescence-dna-pupils.trycloudflare.com](https://acer-evanescence-dna-pupils.trycloudflare.com) (Play2Go CODING-2, Node 21, временный HTTPS-туннель).
+Текущий запуск: [visited-characters-salvation-machine.trycloudflare.com](https://visited-characters-salvation-machine.trycloudflare.com) (Play2Go CODING-2, Node 21, временный HTTPS-туннель).
 
 ### Поиск
 
@@ -47,9 +47,10 @@ node index.js --local
 
 - **Brevo:** `BREVO_API_KEY`, `FEP_MAIL_FROM` (проверенный отправитель) и `FEP_OTP_SECRET` (не короче 32 символов);
 - **Gmail Apps Script:** `FEP_GMAIL_URL`, `FEP_MAIL_FROM` и `FEP_OTP_SECRET`; скрипт — `deploy/FEP-Music-Gmail.gs`;
+- **Gmail SMTP:** `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_SECURE=1`, `SMTP_USER`, `SMTP_PASS` (пароль приложения, не обычный пароль) и `FEP_MAIL_FROM`;
 - `REQUIRE_MAIL=1` дополнительно требует подтверждённую почту для загрузок.
 
-Пока ключ провайдера не задан, сервер отвечает `mail-off`, а привязка и регистрация по email недоступны. Старый почтовый шлюз FEP Music как основной путь использовать нельзя: он нестабильно отдаёт `mail-failed` и удаляет код. В `play2go.json` он отключён.
+На текущем Play2Go настроен Gmail SMTP и `REQUIRE_MAIL=1`; регистрация по email, смена почты и сброс пароля проверены живыми письмами. Если почта на другом сервере не настроена, он отвечает `mail-off`, а привязка и регистрация по email недоступны. Старый почтовый шлюз FEP Music как основной путь использовать нельзя: он нестабильно отдаёт `mail-failed` и удаляет код. В `play2go.json` он отключён.
 
 Облачный профиль теперь выбран по умолчанию и не запоминает локальный режим. При регистрации в облако поле подписано **Email** и требует адрес; рядом есть явный переключатель **«Регистрация по логину без почты»**. Локальный профиль («На устройстве») остаётся отдельным осознанным выбором.
 
@@ -77,7 +78,7 @@ play2go.json       конфигурация Play2Go
 
 ## Зависимости
 
-Единственная npm-зависимость — `node-sqlite3-wasm` (WebAssembly, без нативной сборки). Она ставится командой `npm install` и позволяет работать на Node 21, где нет встроенного `node:sqlite`.
+Зависимости: `node-sqlite3-wasm` (WebAssembly, без нативной сборки) для SQLite на Node 21 и `nodemailer` для Gmail SMTP. Они ставятся командой `npm install --omit=dev`.
 
 ## Проверка
 

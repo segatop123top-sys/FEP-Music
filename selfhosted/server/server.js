@@ -13,7 +13,7 @@ import {mediaStore} from './media.js';
 import {bad,mib} from './encoding.js';
 import {originGit,reply} from './catalog.js';
 import {ensureBootstrapModerator,library} from './library.js';
-import {cleanupMail} from './confirm.js';
+import {cleanupMail,validEmail} from './confirm.js';
 import {GET as search} from './search.js';
 import {GET as embed} from './embed.js';
 import {GET as transfer} from './import.js';
@@ -44,15 +44,18 @@ export function settings(env=process.env){
   const folder=resolve(env.DATA_DIR||'data');
   if((folder+'/').startsWith(appRoot))throw Error('Храните базу вне public');
   const directMail=env.FEP_GMAIL_URL||env.BREVO_API_KEY;
+  const smtpMail=!!(env.SMTP_HOST&&env.SMTP_USER&&env.SMTP_PASS);
   if(directMail&&(!env.FEP_MAIL_FROM||!env.FEP_OTP_SECRET||env.FEP_OTP_SECRET.length<32))throw Error('Проверьте FEP_MAIL_FROM и FEP_OTP_SECRET');
+  if(smtpMail&&!validEmail(env.FEP_MAIL_FROM||''))throw Error('Проверьте FEP_MAIL_FROM для SMTP');
+  if(smtpMail&&!validEmail(env.SMTP_USER||''))throw Error('Проверьте SMTP_USER');
   const relayMail=String(env.MAIL_RELAY_ENABLED)==='1'&&/^https:\/\/[a-z\d][a-z\d.-]*\.[a-z]{2,}$/.test(String(env.MAIL_RELAY_ORIGIN||''));
   let otp=env.FEP_OTP_SECRET||'';
-  if(!otp&&relayMail){
+  if(!otp&&(relayMail||smtpMail)){
     const secretFile=join(folder,'mail-secret');
     if(existsSync(secretFile))otp=readFileSync(secretFile,'utf8').trim();
     if(otp.length<32){otp=randomBytes(32).toString('hex');writeFileSync(secretFile,otp+'\n',{mode:0o600});}
   }
-  if(env.REQUIRE_MAIL==='1'&&!directMail&&!relayMail)throw Error('Сначала настройте почту');
+  if(env.REQUIRE_MAIL==='1'&&!directMail&&!smtpMail&&!relayMail)throw Error('Сначала настройте почту');
   const proxy=env.TRUST_CADDY==='1'||tunnel;
   const tls=env.TLS_CERT&&env.TLS_KEY?{cert:readFileSync(env.TLS_CERT),key:readFileSync(env.TLS_KEY),minVersion:'TLSv1.2'}:undefined;
   if(tls){
@@ -63,6 +66,7 @@ export function settings(env=process.env){
   if(proxy&&!tunnel&&host!=='127.0.0.1'&&!/^[a-f0-9]{64}$/.test(env.PROXY_KEY||''))throw Error('Для внешнего прокси нужен PROXY_KEY');
   return {port,host,origin,folder,tls,proxy,tunnel,proxyKey:env.PROXY_KEY||'',google:env.GOOGLE_CLIENT_ID||'',bootstrapModerator:env.BOOTSTRAP_MODERATOR==='1',
     mail:{FEP_MAIL_FROM:env.FEP_MAIL_FROM,FEP_OTP_SECRET:otp,FEP_GMAIL_URL:env.FEP_GMAIL_URL,BREVO_API_KEY:env.BREVO_API_KEY,
+      SMTP_HOST:env.SMTP_HOST||'',SMTP_PORT:env.SMTP_PORT||'465',SMTP_SECURE:env.SMTP_SECURE||'1',SMTP_USER:env.SMTP_USER||'',SMTP_PASS:env.SMTP_PASS||'',
       MAIL_RELAY_ORIGIN:env.MAIL_RELAY_ORIGIN||'',MAIL_RELAY_ENABLED:env.MAIL_RELAY_ENABLED==='1'},
     limits:{extended:env.EXTENDED_AUDIO==='1',maxBytes:int('FILE_MIB',15,1,150)*mib,userBytes:int('USER_MIB',100)*mib,totalBytes:int('CAPACITY_MIB',4096)*mib,
       freeBytes:int('FREE_MIB',1024)*mib,maxTracks:int('TRACKS',40,1,150),parallel:int('CONVERSIONS',1,1,8),verifyForUploads:env.REQUIRE_MAIL==='1'}};

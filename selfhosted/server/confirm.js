@@ -40,6 +40,7 @@ export function mailProvider(c) {
     const from = validEmail(c.FEP_MAIL_FROM || '');
     if (secret && from && gmailURL(c.FEP_GMAIL_URL)) return 'gmail';
     if (secret && from && c.BREVO_API_KEY) return 'brevo';
+    if (secret && from && c.SMTP_HOST && c.SMTP_USER && c.SMTP_PASS) return 'smtp';
     if (secret && (c.MAIL_RELAY_ENABLED === true || String(c.MAIL_RELAY_ENABLED) === '1') && relayOrigin(c)) return 'relay';
     return '';
 }
@@ -94,8 +95,34 @@ function subjectFor(purpose) {
 async function sendDirect(c, email, code, challenge, purpose) {
     const provider = mailProvider(c);
     if (provider === 'gmail') return await gmailDelivery(c, email, code, challenge);
-    if (provider !== 'brevo') throw Error('mail-off');
     const action = purpose === 'signup' ? 'завершить регистрацию' : purpose === 'reset' ? 'сбросить пароль' : 'привязать адрес к аккаунту';
+    if (provider === 'smtp') {
+        const { default: nodemailer } = await import('nodemailer');
+        const port = Number(c.SMTP_PORT) || 465;
+        const secure = c.SMTP_SECURE === true || String(c.SMTP_SECURE).toLowerCase() === 'true' || String(c.SMTP_SECURE) === '1';
+        const transport = nodemailer.createTransport({
+            host: c.SMTP_HOST,
+            port,
+            secure,
+            auth: { user: c.SMTP_USER, pass: c.SMTP_PASS },
+            connectionTimeout: 12000,
+            greetingTimeout: 10000,
+            socketTimeout: 18000
+        });
+        try {
+            await transport.sendMail({
+                from: { name: 'FEP Music', address: c.FEP_MAIL_FROM },
+                to: email,
+                subject: subjectFor(purpose),
+                html: mailHtml(code, purpose),
+                text: 'Введи код ' + code + ' в FEP Music, чтобы ' + action + '. Код действует 10 минут. Никому не сообщай код.'
+            });
+        } finally {
+            transport.close();
+        }
+        return;
+    }
+    if (provider !== 'brevo') throw Error('mail-off');
     const res = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST', redirect: 'error', headers: { 'api-key': c.BREVO_API_KEY, Accept: 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify({ sender: { name: 'FEP Music', email: c.FEP_MAIL_FROM }, to: [{ email }], subject: subjectFor(purpose), htmlContent: mailHtml(code, purpose), textContent: 'Введи код ' + code + ' в FEP Music, чтобы ' + action + '. Код действует 10 минут. Никому не сообщай код.' }),

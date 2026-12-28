@@ -32,7 +32,7 @@
 
 > [!TIP]
 > **FEP Music 0.6.1** доступна в веб-версии и на Android. Устанавливаемая веб-версия работает как PWA, а APK обновляется поверх предыдущих версий 0.3–0.6.
-> **Свой сервер 0.7.0** сейчас доступен по временному HTTPS-адресу [acer-evanescence-dna-pupils.trycloudflare.com](https://acer-evanescence-dna-pupils.trycloudflare.com).
+> **Свой сервер 0.7.0** сейчас доступен по временному HTTPS-адресу [visited-characters-salvation-machine.trycloudflare.com](https://visited-characters-salvation-machine.trycloudflare.com).
 
 ## ✨ Возможности
 
@@ -68,9 +68,9 @@
 - [Android-исходники](selfhosted/android/)
 - [Конфигурация Play2Go](selfhosted/play2go.json)
 
-**Сейчас сервер работает** на Play2Go через HTTPS-туннель Cloudflare: [acer-evanescence-dna-pupils.trycloudflare.com](https://acer-evanescence-dna-pupils.trycloudflare.com). Адрес `trycloudflare.com` временный и меняется после перезапуска процесса; для постоянного адреса нужен свой домен/TLS. Актуальный адрес для Android также публикуется в [`server.json`](server.json).
+**Сейчас сервер работает** на Play2Go через HTTPS-туннель Cloudflare: [visited-characters-salvation-machine.trycloudflare.com](https://visited-characters-salvation-machine.trycloudflare.com). Адрес `trycloudflare.com` временный и меняется после перезапуска процесса; для постоянного адреса нужен свой домен/TLS. Актуальный адрес для Android также публикуется в [`server.json`](server.json).
 
-Поиск на сайте 0.7.0 по умолчанию возвращает **полные треки** Audius и загрузки слушателей. Фильтр «Фрагменты 30 с» остаётся явным выбором. В коде сервера реализованы регистрация по email с кодом, подтверждение адреса, смена привязанной почты и сброс пароля. Для реальной отправки писем нужен ключ Brevo (`BREVO_API_KEY`) или Gmail Apps Script (`FEP_GMAIL_URL` + `FEP_OTP_SECRET`); пока ключ не задан, живая почта выключена (`mail-off`). Первый зарегистрированный аккаунт на чистом сервере становится модератором публикаций.
+Поиск на сайте 0.7.0 по умолчанию возвращает **полные треки** Audius и загрузки слушателей. Фильтр «Фрагменты 30 с» остаётся явным выбором. В коде сервера реализованы регистрация по email с кодом, подтверждение адреса, смена привязанной почты и сброс пароля. На текущем сервере письма реально отправляются через **Gmail SMTP** с паролем приложения; для другой установки подойдёт Gmail SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`), Brevo (`BREVO_API_KEY`) или Gmail Apps Script (`FEP_GMAIL_URL` + `FEP_OTP_SECRET`). После настройки включается `REQUIRE_MAIL=1`. Первый зарегистрированный аккаунт на чистом сервере становится модератором публикаций.
 
 APK из релиза v0.7.0 — прежняя официальная сборка, в ней старый поиск. Для мобильного уже собрана **отдельная** сборка с новым ключом: [FEP Music 0.7.0 · новый ключ](https://github.com/segatop123top-sys/FEP-Music/releases/tag/v0.7.0-search). Из-за другой подписи перед её установкой нужно удалить старую FEP Music; официальные 0.6.1/0.7.0 и автообновление на GitHub Pages не затронуты. Исходники и веб-клиент — в `selfhosted/`; для официальной пересборки APK нужен прежний `release.p12` и пароль.
 
