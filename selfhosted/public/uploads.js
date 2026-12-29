@@ -114,11 +114,12 @@ const Vault=(()=>{
   function tick(form,txt){
     const l=tag('label','check7'),i=tag('input');i.type='checkbox';i.required=true;l.append(i,tag('span','',txt));form.append(l);return i;
   }
-  function uploadFile(file,token,progress,status,signal){
+  async function uploadFile(file,token,progress,status,signal){
+    const origin=await apiOrigin;
     return new Promise((ok,no)=>{
       const x=new XMLHttpRequest();
       if(signal.aborted)return no(Error('cancelled'));
-      x.open('PUT',API+'/api/audio');
+      x.open('PUT',origin+'/api/audio');
       x.timeout=255000;x.setRequestHeader('Authorization','Bearer '+token);
       x.setRequestHeader('Content-Type','application/octet-stream');
       signal.addEventListener('abort',()=>x.abort(),{once:true});
@@ -261,7 +262,7 @@ const Vault=(()=>{
   async function stream(t){
     const {token}=await op('play',{id:t.id});
     if(!/^[a-f0-9]{64}$/.test(token))throw Error('network');
-    return API+'/api/stream/'+token;
+    return (await apiOrigin)+'/api/stream/'+token;
   }
   return {mount,reset,enabled,browse,actions,track,draw,refresh,openForm,stream,more,get rows(){return rows},get active(){return !!job}};
 })();

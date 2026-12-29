@@ -79,14 +79,14 @@ const Discovery=(()=>{
    const norm=(m,k)=>(m.get(k)||0)/Math.max(1,...m.values());
    const heard=new Set(recent),candidates=new Map();
    for(const t of items){
-     if(!t||!t.id||avoid.has(t.id)||!['deezer','audius'].includes(t.source)||(!clips&&t.source==='deezer')||t.duration<25||!t.duration)continue;
+     if(!t||!t.id||avoid.has(t.id)||!['deezer','audius','upload'].includes(t.source)||(!clips&&t.source==='deezer')||t.duration<25||!t.duration)continue;
      const g=group(t.genre),artist=clean(t.artist),key=albumKey(t);
      if(genre&&g!==group(genre))continue;
      if(t.source==='deezer'&&!t.sample&&!known.has(key))continue;
      const name=norm(by,artist),same=norm(genres,g),seed=known.has(key);
      const tag=words(t).some(w=>tags.has(w)),mood=t.mood&&moods.has(clean(t.mood));
      const tempo=t.bpm&&target?Math.max(0,1-Math.abs(t.bpm-target)/34):0;
-     const alt=version(t),full=t.source==='audius';
+     const alt=version(t),full=t.source==='audius'||t.source==='upload';
      const slow=(t.bpm>0&&t.bpm<=107)||(!t.bpm&&/ambient|lo fi|chill|acoustic|relax|peaceful|медлен/.test(g+' '+clean(t.mood)));
      const fast=t.bpm>=124||(!t.bpm&&/drum bass|techno|hardstyle|energetic|upbeat/.test(g+' '+clean(t.mood)));
      const moodPick=style==='fast'?fast:style==='slow'?slow:false;

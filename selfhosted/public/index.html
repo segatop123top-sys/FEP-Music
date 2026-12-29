@@ -8,8 +8,11 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self'; media-src 'self' blob: data: https:; img-src 'self' data: blob: https:; connect-src 'self' https://lrclib.net https://api.audius.co https://fep-music-online.woodsypansy256.chatgpt.site https://open.spotify.com https://soundcloud.com https://itunes.apple.com https://accounts.google.com; frame-src https://accounts.google.com https://open.spotify.com https://w.soundcloud.com https://embed.music.apple.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>FEP Music</title>
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:title" content="FEP Music">
+<meta property="og:image" content="assets/fep-social-preview.png">
+<meta property="og:image:alt" content="FEP Music — Твой поток. Твои плейлисты.">
+<link rel="icon" href="assets/fep-icon-192.png">
+<link rel="apple-touch-icon" href="assets/fep-icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="FEP Music от FEP mods. Находи треки онлайн, слушай свою музыку и сохраняй избранное. Открывай ссылки из Spotify и SoundCloud.">
 <link rel="stylesheet" href="music.css">
@@ -98,7 +101,7 @@
 <label class="toggle6"><input id="flowClips" type="checkbox">Дополнять фрагментами Deezer (30 с)</label>
 <div id="flavors"><button data-flavor="match" aria-pressed="true">Похожие</button><button data-flavor="new">Открытия</button><button data-flavor="slow">Спокойнее</button><button data-flavor="fast">Бодрее</button></div>
 <div class="between"><span id="waveNote" role="status"></span><button id="refreshWave">↻ Обновить</button></div></div>
-<div id="scopes"><button data-scope="all" aria-pressed="true">Полные треки</button><button data-scope="deezer">Фрагменты 30 с</button><button id="communityScope" hidden data-scope="upload">От слушателей</button></div>
+<div id="scopes"><button data-scope="all" aria-pressed="true">Полные треки</button><button data-scope="deezer">Фрагменты 30&nbsp;с</button><button id="communityScope" hidden data-scope="upload">От слушателей</button></div>
   <div class="between" id="quickImport" hidden><button id="fromLikes">Собрать плейлист</button><button id="copyLikes">Копировать список</button></div><div id="cloudNotice" hidden></div>
   <div class="resultHead"><h3 id="resultsLabel">Сейчас слушают</h3><span id="counter"></span></div>
   <div id="list" aria-label="Список треков"></div>
@@ -137,8 +140,8 @@
     <div class="trackInfo"><h1 id="now">Выбери трек</h1><p id="who"></p></div>
     <button class="heart" id="star" aria-label="В избранное" title="В избранное" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button>
   </div>
-  <div id="sourceLine" hidden><span id="format"></span><a id="origin" target="_blank" rel="noopener noreferrer"></a></div>
-  <div class="between" id="nowTools" hidden><button id="cloudAction" hidden>О треке</button><button id="copySong">Скопировать ссылку</button><button id="rejectSong" hidden>Не рекомендовать</button></div><div id="playInfo" role="status" hidden></div>
+  <div id="sourceLine" hidden><span id="format"></span><a id="origin" target="_blank" rel="noopener noreferrer"></a><button id="copySong" aria-label="Скопировать ссылку" title="Скопировать ссылку"><svg class="ico" aria-hidden="true"><use href="#i-chain"/></svg></button></div>
+  <div class="between" id="nowTools" hidden><button id="cloudAction" hidden>О треке</button><button id="rejectSong" hidden>Не рекомендовать</button></div><div id="playInfo" role="status" hidden></div>
   <div class="transport">
     <input id="scrub" aria-label="Перемотка" type="range" min="0" max="60" step=".01" value="0">
     <div class="times"><span id="elapsed">0:00</span><span id="length">1:00</span></div>
@@ -173,9 +176,18 @@
     <button id="dismiss" aria-label="Закрыть" autofocus><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
   <p>«Мой поток», перенос плейлистов и личная медиатека. На ПК установи сайт через меню Chrome или Edge.</p>
-  <a class="getApp" id="getAndroid" href="./FEP-Music.apk" download="FEP-Music.apk"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg><span><strong>Android · FEP Music 0.7.0</strong><small>APK · Android 8+ · Обновляет версии с 0.3.0</small></span><svg class="ico" aria-hidden="true"><use href="#i-store"/></svg></a><button id="install" class="primary" hidden>Установить веб-приложение</button><button id="checkFromApps" class="pill04" type="button">Проверить обновления</button>
+  <a class="getApp" id="getAndroid" aria-describedby="searchNotice" href="./FEP-Music-0.7.0-search.apk" download="FEP-Music-0.7.0-search.apk"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg><span><strong>FEP Music 0.7.0 Search</strong><small>Android 8+ · новая подпись</small></span><svg class="ico" aria-hidden="true"><use href="#i-store"/></svg></a><button id="install" class="primary" hidden>Установить веб-приложение</button><button id="checkFromApps" class="pill04" type="button">Проверить обновления</button>
+  <div class="safety61 androidInfo">
+   <b>Уже установлена FEP Music?</b>
+   <p id="searchNotice">Search обновляет предыдущую сборку Search. У официальных версий другая подпись. При удалении приложения ты потеряешь локальные данные. Сначала сохрани их.</p>
+   <a href="./FEP-Music-0.7.0-search.txt" target="_blank" rel="noopener noreferrer">SHA-256 сборки Search ↗</a>
+   <details><summary>Официальная версия со старой подписью</summary>
+    <a class="legacyApk" href="./FEP-Music.apk" download="FEP-Music.apk">Android · 0.7.0</a>
+    <a href="./update.json" target="_blank" rel="noopener noreferrer">Сведения и SHA-256 ↗</a>
+   </details>
+  </div>
   <div class="safety61"><b>Проверка APK</b><p>Если Google Play Защита предлагает проверку, нажми «Проверить». Дождись результата. При предупреждении об угрозе останови установку.</p>
-<a href="./update.json" target="_blank" rel="noopener noreferrer">Описание и SHA-256 APK ↗</a></div>
+</div>
 <details class="safety61"><summary>Как установить сайт на телефон</summary><p>Открой сайт в Chrome, нажми ⋮ и выбери «Добавить на главный экран». Если появится «Установить», подтверди. Это веб-версия, она не требует скачивания APK.</p></details>
 </dialog>
 
@@ -222,6 +234,7 @@
  <div class="fields6"><h2 id="accessTitle">Создай аккаунт</h2><p id="accessHint"></p>
   <div class="switcher"><button data-auth="login" aria-pressed="true">Вход</button><button data-auth="register" aria-pressed="false">Регистрация</button></div>
   <div class="accountKind"><span id="profileKind">Облачный профиль</span><button type="button" id="changeKind">На устройстве</button></div>
+  <div id="cloudChoice" hidden><span id="cloudHint"></span><button type="button" id="switchCloud"></button></div>
   <form id="accountForm"  method="post" novalidate>
     <label for="username" id="loginLabel">Логин или почта</label><input id="username" name="username" placeholder="Например, musicfan" autocomplete="username" autocorrect="off" autocapitalize="off" spellcheck="false" minlength="3" maxlength="120" required>
     <div id="registerKind" hidden><button type="button" id="registerByLogin" class="pill04 light">Регистрация по логину без почты</button></div>
@@ -244,7 +257,7 @@
     <button id="signupCancel" type="button" class="pill04 light">Изменить данные</button>
   </form>
   <form id="resetForm" method="post" hidden>
-    <h2>Восстановление входа</h2>
+    <h2 id="resetTitle">Восстановление входа</h2>
     <p id="resetHint" class="muted">Укажи почту, привязанную к аккаунту. Пришлём код подтверждения.</p>
     <label for="resetEmail">Почта</label>
     <input id="resetEmail" type="email" autocomplete="email" maxlength="254" required>
@@ -348,7 +361,7 @@
     <button id="upAuto" role="switch" aria-checked="false"><span><b>Автообновление</b><small id="upAutoHint">Загрузка и установка во время паузы</small></span><i></i></button>
     <button id="upWifi" role="switch" aria-checked="true"><span><b>Только по Wi-Fi</b><small>Для автозагрузки без расхода мобильного трафика</small></span><i></i></button>
   </div>
-  <a id="upAndroid" href="./FEP-Music.apk" download="FEP-Music.apk" hidden><svg class="ico" aria-hidden="true"><use href="#i-store"/></svg><span><b>Скачать для Android</b><small>APK · Android 8 и новее</small></span></a>
+  <a id="upAndroid" href="./FEP-Music-0.7.0-search.apk" download="FEP-Music-0.7.0-search.apk" hidden><svg class="ico" aria-hidden="true"><use href="#i-store"/></svg><span><b>Android · 0.7.0 Search</b><small>Другая подпись. Поверх официальной версии не установится.</small></span></a>
   <div class="upSeal"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span id="upSource">GitHub · FEP mods</span></div>
 </dialog>
 

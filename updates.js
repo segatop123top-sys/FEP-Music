@@ -2,7 +2,7 @@
 // A single screen for the native package and the installed web player.
 // Only Android's bundled top-level document gets a private message port.
 function initUpdates() {
-  const VERSION='0.6.1', CODE=8;
+  const VERSION='0.7.0', CODE=9;
   const dialog=$('updates'), main=$('upMain'), secondary=$('upSecondary');
   const storageKey='fep-update-position';
   let data={version:VERSION,code:CODE,phase:'idle'},port=null;
@@ -148,7 +148,7 @@ function initUpdates() {
     if(busy())return;
     data.phase='checking';paint();
     try{
-      const response=await fetch('./update.json',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(14000)});
+      const response=await fetch('./web-update.json',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(14000)});
       if(!response.ok)throw Error('network');
       data=noteWeb(await response.json());
       if(data.phase==='available')navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});
@@ -181,7 +181,7 @@ function initUpdates() {
     clearTimer();data.later=true;say('later');paint();dialog.close();
   }
   function canRestart(){
-    return !document.hidden&&!playing()&&!widget(cur)&&!room&&!busyAuth&&!waiting.size&&
+    return !document.hidden&&!playing()&&!widget(cur)&&!room&&!busyAuth&&!Vault.active&&!waiting.size&&
       !all('dialog[open]').some(el=>el!==dialog)&&
       !document.querySelector('input:focus,textarea:focus,[contenteditable=true]:focus')&&
       !tracks.some(t=>t.local&&!$('keep').checked);

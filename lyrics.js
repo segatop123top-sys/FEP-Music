@@ -346,7 +346,7 @@ function initLyrics(){
     const own=read(fileKey());
     if(own&&draw(own,'Мой файл'))return;
     if(selections.has(track.id)){chooseRecord(selections.get(track.id));return}
-    if(track.local)showState('Текст с устройства','Открой TXT или LRC. Для поиска в LRCLIB можно отправить только исполнителя и название.');
+    if(track.local||track.source==='upload')showState('Текст с устройства','Открой TXT или LRC. Для поиска в LRCLIB можно отправить только исполнителя и название.');
     else if(track.kind!=='music'||track.source==='fep')showState('Голосовая запись','Для неё можно открыть свой текст.');
     else if(st.lyOffline)showState('Автопоиск выключен','Найди слова вручную или добавь файл с устройства.');
     else lookup();

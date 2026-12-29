@@ -1,7 +1,8 @@
 const HOME=self.registration.scope;
 const PREFIX='fep-music:'+HOME+':';
-const NAME=PREFIX+'fep061-20261228-mailcloud';
-const files=["assets/bold.ttf", "assets/regular.ttf", "icon-192.png", "icon-512.png", "index.html", "music.css", "music.js", "lyrics.js", "lyrics.css", "updates.js", "updates.css", "manifest.webmanifest", "rework.css", "discovery.js", "access.js"].map(f=>new URL(f,HOME).href);
+const NAME=PREFIX+'fep070-20261229-web2';
+const art=["fep-bloom.webp","fep-favorites.svg","fep-horizon.webp","fep-icon-192.png","fep-icon-512.png","fep-pulse.webp","fep-queue.svg","fep-search.svg","fep-vinyl.webp","fep-voice.webp"].map(name=>'assets/'+name);
+const files=[...art,"assets/bold.ttf", "assets/regular.ttf", "icon-192.png", "icon-512.png", "index.html", "music.css", "music.js", "lyrics.js", "lyrics.css", "updates.js", "updates.css", "manifest.webmanifest", "rework.css", "discovery.js", "access.js","uploads.js","uploads.css","endpoint.js"].map(f=>new URL(f,HOME).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(NAME);
   await cache.addAll(files.map(u=>new Request(u,{cache:'reload'})));

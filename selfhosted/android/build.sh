@@ -7,7 +7,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work"/{obj,res,tools} release
 mkdir -p "$work/res/assets"
-cp "$site"/assets/{bold.ttf,regular.ttf,OFL.txt} "$work/res/assets/"
+cp "$site"/assets/{bold.ttf,regular.ttf,OFL.txt,fep-*.webp,fep-*.svg,fep-icon-*.png} "$work/res/assets/"
 cp "$site"/{index.html,endpoint.js,uploads.js,uploads.css,access.js,discovery.js,rework.css,music.js,music.css,lyrics.js,lyrics.css,updates.js,updates.css,manifest.webmanifest,icon-192.png,icon-512.png} "$work/res/"
 # Only the packaged app can pair with a different HTTPS instance.
 sed -i "s/connect-src 'self'/connect-src 'self' https:/" "$work/res/index.html"

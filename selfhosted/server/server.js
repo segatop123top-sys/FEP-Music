@@ -21,7 +21,7 @@ const appRoot=fileURLToPath(new URL('../public/',import.meta.url));
 const appOrigin='https://fep-music-online.woodsypansy256.chatgpt.site';
 const apis=new Map([['/api/search',search],['/api/embed',embed],['/api/import',transfer]]);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
- '.webmanifest':'application/manifest+json','.json':'application/json','.png':'image/png','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8','.apk':'application/vnd.android.package-archive'};
+ '.webmanifest':'application/manifest+json','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8','.apk':'application/vnd.android.package-archive'};
 const assets=new Map();
 for(const sub of ['','assets/'])for(const name of readdirSync(join(appRoot,sub))){
   if(!mime[extname(name)]||name.startsWith('.'))continue;
@@ -155,7 +155,7 @@ export function application(config=settings()){
     const asset=assets.get(path);
     if(!asset||!['GET','HEAD'].includes(method))throw bad('missing',404);
     res.writeHead(200,{'Content-Type':mime[extname(asset)],'Content-Length':statSync(asset).size,
-      'Cache-Control':/\.(?:png|ttf)$/.test(asset)?'public,max-age=86400':'no-cache'});
+      'Cache-Control':/\.(?:png|ttf|webp|svg)$/.test(asset)?'public,max-age=86400':'no-cache'});
     if(method==='HEAD')return res.end();
     return pipeline(createReadStream(asset),res);
   }

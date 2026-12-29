@@ -1,4 +1,4 @@
-/* FEP Music 0.6.1 • account transport and password-protected device profiles */
+/* FEP Music 0.7.0 • account transport and password-protected device profiles */
 'use strict';
 const MusicAccess=(()=>{
  const enc=new TextEncoder(),dec=new TextDecoder();
@@ -132,7 +132,7 @@ const MusicAccess=(()=>{
    const usesCookie=op==='resume'||op==='remember'||String(fields.key||'').startsWith('session:')||
      (['erase','logout'].includes(op)&&!api);
    const body=JSON.stringify({op,...fields});
-   if(port&&!usesCookie&&op!=='options'&&op!=='google')return nativePost(body);
+   if(!api&&port&&!usesCookie&&op!=='options'&&op!=='google')return nativePost(body);
    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),['register','login','resume','remember'].includes(op)?22000:38000);
    try{
      let r,raw;

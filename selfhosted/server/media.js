@@ -13,7 +13,7 @@ const normalize=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N}]+/g
 const statement=(table,uid,sql)=>sql.prepare('SELECT * FROM '+table+' WHERE id=?').get(uid);
 const song=t=>({id:'upload:'+t.id,source:'upload',artist:t.artist,title:t.title,genre:t.genre,duration:t.duration,cover:'',url:''});
 const editable=t=>({...song(t),size:t.size,state:t.state,notice:t.notice,created:t.created});
-function sync(path){const fd=openSync(path,'r');try{fsyncSync(fd)}finally{closeSync(fd)}}
+function sync(path,mode){const fd=openSync(path,mode);try{fsyncSync(fd)}finally{closeSync(fd)}}
 
 export function mediaStore(db,limits){
   const {sql,temp,file}=db;
@@ -158,9 +158,11 @@ export function mediaStore(db,limits){
       if(sql.prepare('SELECT 1 FROM media WHERE owner=? AND fingerprint=?').get(p.owner,fingerprint))throw bad('duplicate',409);
       if(sql.prepare("SELECT 1 FROM media WHERE state='public' AND fingerprint=?").get(fingerprint))throw bad('published',409);
       room(p.owner,size);
-      sync(part);renameSync(part,file(id));
+      // Windows requires a writable handle to flush the completed file.
+      sync(part,'r+');renameSync(part,file(id));
       try{
-        sync(join(db.root,'audio'));
+        // Node cannot flush a directory handle on Windows. Keep the directory barrier on Unix.
+        if(process.platform!=='win32')sync(join(db.root,'audio'),'r');
         sql.prepare('INSERT INTO media(id,owner,title,artist,genre,search,fingerprint,size,duration,created) VALUES(?,?,?,?,?,?,?,?,?,?)')
           .run(id,p.owner,p.title,p.artist,p.genre,normalize(p.artist+' '+p.title+' '+p.genre),fingerprint,size,duration,Date.now());
       }catch(e){rmSync(file(id),{force:true});throw e}

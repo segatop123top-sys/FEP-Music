@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 112" width="160" height="112">
+ <defs><linearGradient id="heat" x2="0.55" y2="1"><stop stop-color="#ffdb94"/><stop offset=".44" stop-color="#ffa566"/><stop offset="1" stop-color="#ff6944"/></linearGradient></defs>
+ <circle cx="69" cy="54" r="40" fill="url(#heat)"/>
+ <g fill="none" stroke="#672925" stroke-opacity=".4" stroke-width="1.5">
+ <circle cx="69" cy="54" r="35"/><circle cx="69" cy="54" r="31"/><circle cx="69" cy="54" r="27"/><circle cx="69" cy="54" r="23"/>
+ </g>
+ <path d="M69 54 32 41a39 39 0 0 1 17-21ZM69 54 106 67a39 39 0 0 1-17 21Z" fill="#fff2cf" opacity=".4"/>
+ <circle cx="69" cy="54" r="18" fill="#2b1e27"/><circle cx="69" cy="54" r="4" fill="#ffb478"/>
+ <path fill="#8befc9" d="m121 11 2 9 9 3-9 2-2 10-3-10-9-2 9-3Z"/><circle cx="23" cy="82" r="3" fill="#8befc9"/>
+ <path d="M105 96C88 83 77 76 81 63c3-11 17-14 24-5 8-9 22-6 25 5 4 13-8 21-25 33Z" fill="#8befc9" stroke="#133732" stroke-width="4" stroke-linejoin="round"/><path d="M89 67q.6-5 6-5" fill="none" stroke="#ecfff7" stroke-width="3" stroke-linecap="round"/>
+</svg>

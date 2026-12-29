@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "packageName": "com.fepmods.music.online",
+  "versionCode": 9,
+  "versionName": "0.7.0",
+  "notes": "Вход по почте, загрузки слушателей, новые обложки и улучшенный мобильный плеер."
+}

@@ -148,7 +148,7 @@ function initUpdates() {
     if(busy())return;
     data.phase='checking';paint();
     try{
-      const response=await fetch('./update.json',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(14000)});
+      const response=await fetch('./web-update.json',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(14000)});
       if(!response.ok)throw Error('network');
       data=noteWeb(await response.json());
       if(data.phase==='available')navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});

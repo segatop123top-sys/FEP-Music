@@ -1,11 +1,28 @@
 ﻿'use strict';
-// Web deployments are same-origin. A tester must explicitly select a server in the Android app.
+// Resolve once per session, before the first cloud request. Never move a signed-in session between hosts.
 const Endpoint=(()=>{
   const saved='fep-server-070';
   const autoKey='fep-server-070-auto';
-  const fallback='https://fep-music-online.woodsypansy256.chatgpt.site';
+  const pages=location.hostname==='segatop123top-sys.github.io';
+  const site='https://fep-music-online.woodsypansy256.chatgpt.site';
+  const hosted=location.hostname===new URL(site).hostname||globalThis.document?.documentElement?.dataset.fepSite==='classic';
+  const web=(pages||hosted)&&!location.pathname?.startsWith('/android-app-');
+  const accountStore='fep-web-profile';
+  // The original site and 0.6.1 Pages shared a database. Keep returning listeners there.
+  function useClassic(){
+    if(!web)return false;
+    try{
+      const selected=localStorage.getItem(accountStore);
+      if(selected==='classic'||selected==='cloud')return selected==='classic';
+      return localStorage.getItem('fep-used6')==='yes'||localStorage.getItem('fep-remember6')==='yes'||hosted&&location.hostname==='127.0.0.1';
+    }catch{return hosted}
+  }
+  const classic=useClassic();
+  function rememberStore(){
+    if(web)try{localStorage.setItem(accountStore,classic?'classic':'cloud')}catch{}
+  }
   const discoverURL='https://segatop123top-sys.github.io/FEP-Music/server.json';
-  let suggested='https://visited-characters-salvation-machine.trycloudflare.com',discovered='';
+  const suggested='https://visited-characters-salvation-machine.trycloudflare.com';
   function valid(raw){
     try{
       const u=new URL(raw);
@@ -14,41 +31,57 @@ const Endpoint=(()=>{
       return u.origin;
     }catch{return ''}
   }
-  function value(app){
-    if(!app)return location.hostname==='segatop123top-sys.github.io'?fallback:'';
-    try{const stored=valid(localStorage.getItem(saved));if(stored)return stored;const auto=valid(localStorage.getItem(autoKey));if(auto)return auto}catch{}
-    return valid(suggested);
+  function stored(key){
+    try{return valid(localStorage.getItem(key))}catch{return ''}
   }
-  async function discover(auto=false){
+  async function resolve(app){
+    if(!app&&!web)return '';
+    if(!app&&classic)return pages?site:'';
+    const manual=app&&stored(saved);
+    if(manual)return manual;
+    const fallback=(app&&stored(autoKey))||suggested;
+    if(navigator.onLine===false)return fallback;
     try{
-      const r=await fetch(discoverURL,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(7000)});
-      if(!r.ok)return;
-      const v=valid((await r.json())?.url);
-      if(!v)return;
-      discovered=v;
-      let user='';try{user=valid(localStorage.getItem(saved))||''}catch{}
-      if(auto&&!user){
-        let old='';try{old=valid(localStorage.getItem(autoKey))||''}catch{}
-        if(old!==v){
-          try{localStorage.setItem(autoKey,v)}catch{}
-          if(API!==v){location.reload();return}
-        }
-      }
-      const d=$('pairSheet'),field=$('pairURL');
-      if(d?.open&&field&&(!field.value.trim()||valid(field.value.trim())===suggested))field.value=v;
-    }catch{}
+      const r=await fetch(app||hosted?discoverURL:'./server.json',{
+        cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(5000)
+      });
+      if(!r.ok)return fallback;
+      const origin=valid((await r.json())?.url);
+      if(!origin)return fallback;
+      // The Pages CSP only permits the project's published cloud origins.
+      if(!app&&!origin.endsWith('.trycloudflare.com'))return fallback;
+      if(app)try{localStorage.setItem(autoKey,origin)}catch{}
+      return origin;
+    }catch{return fallback}
   }
-  function mount(app){
+  function mount(app,apiOrigin){
+    if(web&&!app){
+      $('cloudHint').textContent=classic?'Загрузки и коды по почте':'Аккаунт из старой версии?';
+      $('switchCloud').textContent=classic?'Открыть 0.7.0':'Войти в 0.6.1';
+      $('switchCloud').onclick=()=>{
+        if(profile||busyAuth||pendingSignup||resetStage)return;
+        try{
+          localStorage.setItem(accountStore,classic?'cloud':'classic');
+          if(useClassic()===classic)throw Error('storage');
+          $('accountForm').reset();
+          location.reload();
+        }catch{tell('loginStatus','Разреши хранение данных сайта, чтобы сменить сервер.')}
+      };
+    }
     if(!app)return;
-    discover(true);
     const d=$('pairSheet'),field=$('pairURL'),apply=$('pairConfirm');
-    $('pairCloud').textContent=API?'Сервер · '+new URL(API).host:'Сервер · прежнее облако';
-    $('pairCloud').onclick=()=>{
+    const button=$('pairCloud');
+    let current=stored(saved)||stored(autoKey)||suggested;
+    button.textContent='Сервер';
+    apiOrigin.then(origin=>{
+      if(d.open&&field.value===current)field.value=origin;
+      current=origin;
+      button.textContent='Сервер · '+new URL(origin).host;
+    });
+    button.onclick=()=>{
       if(profile||busyAuth)return;
       $('secret').value='';$('confirm').value='';$('username').value='';
-      if(!discovered)discover();
-      let stored='';try{stored=localStorage.getItem(saved)||''}catch{}
-      $('pairReset').hidden=!stored;field.value=API||discovered||suggested;tell('pairInfo','');d.showModal();
+      $('pairReset').hidden=!stored(saved);field.value=current;tell('pairInfo','');d.showModal();
     };
     $('pairClose').onclick=()=>d.close();
     const set=v=>{
@@ -74,5 +107,5 @@ const Endpoint=(()=>{
       finally{apply.disabled=false;field.disabled=false}
     };
   }
-  return {mount,value,discover};
+  return {mount,resolve,pages,web,classic,rememberStore};
 })();

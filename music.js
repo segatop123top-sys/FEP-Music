@@ -16,10 +16,11 @@ let noticeTimer;
 function notify(s){clearTimeout(noticeTimer);$('message').textContent=s;$('message').classList.add('show');noticeTimer=setTimeout(()=>{$('message').classList.remove('show');$('message').textContent=''},3650)}
 let st={};
 try{st=JSON.parse(localStorage.getItem('fep-music-01'))||{}}catch{}
-const mobileApp=location.pathname.startsWith('/android-app-061/');
+const mobileApp=location.pathname.startsWith('/android-app-070/');
 if(mobileApp)MusicAccess.attach();
-const API=location.hostname==='segatop123top-sys.github.io'?'https://fep-music-online.woodsypansy256.chatgpt.site':'';
-const providers={apple:'Apple Music',audius:'Audius',deezer:'Deezer',spotify:'Spotify',soundcloud:'SoundCloud'};
+const apiOrigin=Endpoint.resolve(mobileApp);
+const canRemember=!mobileApp&&(!Endpoint.web||Endpoint.classic&&!Endpoint.pages);
+const providers={upload:'От слушателей',apple:'Apple Music',audius:'Audius',deezer:'Deezer',spotify:'Spotify',soundcloud:'SoundCloud'};
 const remote=t=>!!t&&Object.hasOwn(providers,t.source);
 const widget=t=>t?.source==='apple'||t?.source==='spotify'||t?.source==='soundcloud';
 const stars=new Set(Array.isArray(st.stars)?st.stars:[]);
@@ -37,7 +38,9 @@ function song(raw){
 
  if(!remote(raw))return null;
  const t=compact(raw);
+ if(t.cover==null)t.cover='';
  if(typeof t.url!=='string'||typeof t.cover!=='string')return null;
+ if(t.source==='upload')return Vault.track(t);
  const allowed={apple:/^https:\/\/music\.apple\.com\/[a-z]{2}\/(?:album|song)\/[^?#]+/i,audius:/^https:\/\/audius\.co\//,deezer:/^https:\/\/www\.deezer\.com\/track\/\d+$/,spotify:/^https:\/\/open\.spotify\.com\/(track|playlist|album)\/[a-zA-Z0-9]{22}$/,soundcloud:/^https:\/\/soundcloud\.com\/[\w-]+\/(?:sets\/)?[\w-]+$/};
  if(!allowed[t.source].test(t.url)||!t.id.startsWith(t.source+':'))return null;
  if(t.source==='audius'&&!/^audius:[A-Za-z0-9]{3,25}$/.test(t.id))return null;
@@ -67,9 +70,27 @@ const queue=()=>{
  return list.includes(cur)?list:[cur];
 };
 const playing=()=>!audio.paused&&!audio.ended;
+const coverNames=['horizon','pulse','voice','bloom'];
+function fallbackArt(t){
+ if(!t.id||t.local&&t.paint)return '';
+ let hash=0;
+ for(const c of t.id)hash=(Math.imul(31,hash)+c.charCodeAt(0))>>>0;
+ return 'assets/fep-'+coverNames[hash%coverNames.length]+'.webp';
+}
 function setCover(div,t){
+ // A failed image is transparent in CSS. Keep the same artwork under it on every screen.
+ const fallback=fallbackArt(t);
+ const layers=[t.cover,fallback].filter(Boolean).map(url=>'url('+JSON.stringify(url)+')');
+ layers.push(t.paint||EMPTY.paint);
  div.style.setProperty('--pos',t.pos||'center');
- div.style.backgroundImage=t.cover?'url("'+t.cover+'"),linear-gradient(140deg,#553646,#282636)':t.paint||EMPTY.paint;
+ div.style.backgroundImage=layers.join(',');
+}
+function emptyState(kind,title,note){
+ const box=tag('div','emptyState');
+ const picture=tag('img');
+ picture.alt='';picture.width=144;picture.height=101;picture.src='assets/fep-'+kind+'.svg';
+ box.append(picture,tag('strong','',title),tag('p','',note));
+ return box;
 }
 function heart(el,t){
  if(!t?.id){el.disabled=true;press(el,false);return}
@@ -109,27 +130,30 @@ async function toggleStar(t){
    guest=next;refreshStars();
    if(!was)notify('Сохранено на этом устройстве · Гостевой режим');
  }
- bag=[];
 }
 
 const meter='<span class="bars"><i></i><i></i><i></i><i></i></span>';
+function markPlaying(row,active,on){
+ row.classList.toggle('active',active);
+ row.querySelector('.thumb').innerHTML=active?(on?meter:ic('play')):'';
+ row.querySelector('.pick').setAttribute('aria-current',String(active));
+}
 function refreshPlay(){
  if(ready04){paintMini();if(tab==='wave')drawExtras()}
  const on=playing();
  $('waveBanner').classList.toggle('running',on&&inFlow());
  $('waveStart').querySelector('use').setAttribute('href',on&&inFlow()?'#i-pause':'#i-play');
- for(const btn of [$('play'),$('miniPlay')]){btn.innerHTML=ic(on?'pause':'play');label(btn,on?'Пауза':'Воспроизвести')}
- for(const row of $('list').querySelectorAll('.row')){
-   const active=row.dataset.id===cur.id;
-   row.classList.toggle('active',active);
-   row.querySelector('.thumb').innerHTML=active?(on?meter:ic('play')):'';
-   row.querySelector('.pick').setAttribute('aria-current',active?'true':'false');
+ for(const btn of [$('play'),$('miniPlay')]){
+   if(btn.id==='miniPlay'&&widget(cur))continue;
+   btn.innerHTML=ic(on||connecting?'pause':'play');
+   label(btn,connecting?'Отменить загрузку':on?'Пауза':'Воспроизвести');
  }
+ for(const row of $('list').querySelectorAll('.row'))markPlaying(row,row.dataset.id===cur.id,on);
  document.title=on?cur.title+' · FEP Music':'FEP Music';
  if('mediaSession' in navigator){try{navigator.mediaSession.playbackState=on?'playing':'paused'}catch{}}
 }
 function plural(n,forms){return n+' '+forms[n%100>10&&n%100<15?2:n%10===1?0:n%10>=2&&n%10<=4?1:2]}
-let authMode='login',busyAuth=false,loginNonce=0,googleLoading;
+let authMode='login',busyAuth=false,loginNonce=0,googleLoading,pendingSignup=null,resetStage=false,resetTicket='',mailChanging=false,registerEmailMode=true;
 function openBox(id){if(!$(id).open)$(id).showModal()}
 function tell(el,msg){if(el==='loginStatus'&&!profile)el='loginFeedback';$(el).textContent=msg;$(el).hidden=!msg}
 async function request(op,fields={}){
@@ -138,7 +162,7 @@ async function request(op,fields={}){
    if(!p?.device||fields.key!==p.key)throw Error('credentials');
    return p.device(op,fields);
  }
- return MusicAccess.post(API,op,fields);
+ return MusicAccess.post(await apiOrigin,op,fields);
 }
 function authError(e){
  return ({
@@ -166,7 +190,17 @@ function authError(e){
    damaged:'Данные профиля повреждены. Запись оставлена без изменений.',
    changed:'Профиль изменён в другом окне. Выйди и войди снова.',
    cloudOnly:'Для этого нужен вход в облачный аккаунт.',
-   start:'Сервер подтвердил вход, но плеер не запустился. Перезапусти приложение и выбери «Вход».'
+   start:'Сервер подтвердил вход, но плеер не запустился. Перезапусти приложение и выбери «Вход».',
+   'mail-off':'Отправка писем пока не подключена. Регистрация по почте временно недоступна.',
+   'mail-taken':'Этот адрес уже привязан к другому аккаунту.',
+   'mail-format':'Проверь адрес почты.',
+   'mail-failed':'Почтовый сервис не принял письмо. Попробуй позже.',
+   'bad-code':'Неверный код. Проверь шесть цифр.',
+   'expired':'Код устарел. Запроси новый.',
+   pending:'Регистрация ещё не завершена. Зарегистрируйся снова с тем же email и введи код из письма.',
+   already:'Этот адрес уже привязан.',
+   done:'Почта подтверждена.',
+   'no-password':'У этого аккаунта нет пароля: вход выполняется через Google.'
  })[e.message]||'Не удалось выполнить действие. Повтори попытку.';
 }
 function handleLibraryError(e,writing=false){
@@ -193,8 +227,8 @@ async function syncFavorites(){
 function updateProfileUI(){
  if(ready04)paintProfile();
  $('mailBox').hidden=!!profile?.device;
- $('accountNote').textContent=profile?.device?'Этот профиль сохранён на устройстве. Для почты, синхронизации и сообщества выйди и выбери «В облако».':'Избранное и плейлисты синхронизируются. Файлы с устройства остаются только здесь.';
- $('eraseNote').textContent=profile?.device?'Удалить этот профиль, лайки и плейлисты на устройстве? Восстановить их нельзя.':'Удалить облачный профиль, плейлисты и лайки без возможности восстановления?';
+ $('accountNote').textContent=profile?.device?'Этот профиль сохранён на устройстве. Для почты, синхронизации и сообщества выйди и выбери «В облако».':'Избранное и плейлисты синхронизируются. Файлы с устройства остаются здесь до отдельной загрузки на сервер.';
+ $('eraseNote').textContent=profile?.device?'Удалить этот профиль, лайки и плейлисты на устройстве? Восстановить их нельзя.':'Удалить профиль со всеми загрузками, плейлистами и лайками без возможности восстановления?';
  $('signedIn').hidden=!profile;$('signedOut').hidden=!!profile;
  const name=profile?.label||'';
  $('userLabel').textContent=name;$('monogram').textContent=name.slice(0,1).toUpperCase();
@@ -203,7 +237,7 @@ function updateProfileUI(){
  $('eraseConfirm').hidden=true;$('accountForm').reset();tell('loginStatus','');
 }
 function resetLibrary(){
- if(ready04)clearSocial();
+ if(ready04){clearSocial();Vault.reset()}
  cloud=new Map();waiting=new Set();revision++;reading=false;cloudMessage='';
  resetExtras();
  $('query').value='';
@@ -222,26 +256,32 @@ function gate(){
  $('loginApps').hidden=mobileApp;$('loginCheck').hidden=!mobileApp;
  // Локальный профиль — только осознанный выбор на этот сеанс. Не запоминаем его как режим по умолчанию.
  onDevice=false;
- setMode(localFlag(onDevice?'fep-device-used61':'fep-used6')?'login':'register');
+ setMode(localFlag('fep-used6')||Endpoint.classic?'login':'register');
  showKind();
  $('auth').setAttribute('aria-labelledby','accessTitle');
+ for(const button of all('[data-auth]'))button.autofocus=button.dataset.auth===authMode;
  openBox('auth');
  if(!mobileApp&&!onDevice)initGoogle();
 }
 function clearProfile(){
  profile=null;loginNonce++;pendingAuth(false);localFlag('fep-remember6',false);
+ pendingSignup=null;resetStage=false;resetTicket='';
+ registerEmailMode=true;
  cancelSearch();waveCtrl?.abort();homeTask?.abort();clearPlayer();
  recent04=[];history04=[];lastQuery='';found=[];tab='online';homeSongs=[];freshSongs=[];
+ $('query').value='';scope='all';more=false;errorNote='';nextPages.clear();failedPages.clear();
  $('list').replaceChildren();$('newRail').replaceChildren();$('hotTracks').replaceChildren();
- $('mineQuery').value='';$('social').hidden=true;sharedAfterLogin='';
+ $('mineQuery').value='';$('mySongs').replaceChildren();$('mineGrid').replaceChildren();$('subContent').replaceChildren();$('social').hidden=true;sharedAfterLogin='';
  for(const d of all('dialog[open]'))if(d.id!=='auth')d.close();
  resetLibrary();page04('start');gate();
 }
 async function finishLogin(data,name){
  if(data.device?typeof data.device!=='function'||!/^device:[a-f0-9]{40}$/.test(data.key):!data.key||!/^(?:session:)?[a-f0-9]{64}$/.test(data.key))throw Error('invalid');
- profile={key:data.key,device:data.device||null,label:name,settings:data.settings||'temp-'+Date.now()};
+ profile={key:data.key,uploads:data.uploads===true,device:data.device||null,label:name,settings:data.settings||'temp-'+Date.now()};
+ pendingSignup=null;resetStage=false;resetTicket='';
+ if(!profile.device)Endpoint.rememberStore();
  localFlag('fep-mode61',false);localFlag(profile.device?'fep-device-used61':'fep-used6',true);
- localFlag('fep-remember6',!profile.device&&!API&&(data.key.startsWith('session:')||data.remembered===true));
+ localFlag('fep-remember6',!profile.device&&canRemember&&(data.key.startsWith('session:')||data.remembered===true));
  resetLibrary();document.body.classList.remove('locked');$('auth').setAttribute('aria-labelledby','accountTitle');
  $('auth').close();page04('start');history04=[];
  librarySync=syncFavorites();if(!profile.device)getMe(true);loadHome();paintMini();
@@ -250,7 +290,7 @@ async function finishLogin(data,name){
 }
 async function enter(){
  gate();
- if(!onDevice&&!API&&localFlag('fep-remember6')){
+ if(!onDevice&&canRemember&&localFlag('fep-remember6')){
    pendingAuth(true);tell('loginStatus','Восстанавливаем вход…');
    try{await finishLogin(await request('resume'),'Мой профиль')}
    catch(e){if(e.message==='credentials')localFlag('fep-remember6',false);
@@ -260,6 +300,8 @@ async function enter(){
 }
 function setMode(mode){
  if(busyAuth)return;
+ pendingSignup=null;resetStage=false;resetTicket='';
+ registerEmailMode=true;
  authMode=mode;const reg=mode==='register';
  $('accessTitle').textContent=reg?'Создай аккаунт':'С возвращением';
  $('accessHint').textContent=reg?'Сохраняй любимое и собирай свой поток.':'Войди, чтобы продолжить слушать.';
@@ -270,21 +312,52 @@ function setMode(mode){
  $('secret').minLength=reg?10:1;
  $('confirmBox').hidden=!reg;$('confirm').required=reg;$('confirm').value='';$('secret').value='';
  $('submitLogin').textContent=reg?'Создать аккаунт':'Войти';tell('loginStatus','');showKind();
+ if(!mobileApp&&!onDevice)initGoogle();
+}
+function applyAuthStage(){
+ const verify=!!pendingSignup,reset=!verify&&resetStage;
+ $('auth').setAttribute('aria-labelledby',reset?'resetTitle':verify?'signupMailInfo':'accessTitle');
+ $('accountForm').hidden=verify||reset;
+ $('signupVerifyForm').hidden=!verify;
+ $('resetForm').hidden=!reset;
+ $('forgot').hidden=verify||reset||authMode!=='login'||onDevice||Endpoint.classic;
+ $('cloudChoice').hidden=!Endpoint.web||verify||reset||onDevice;
+ if(verify||reset)$('social').hidden=true;
+ $('rememberLine').hidden=verify||reset||onDevice||!canRemember;
+ $('remedies').hidden=true;
+ if(verify||reset)$('pairCloud').hidden=true;
+}
+function updateAuthFields(){
+ const reg=authMode==='register',email=reg&&!onDevice&&!Endpoint.classic&&registerEmailMode;
+ $('registerKind').hidden=!(reg&&!onDevice&&!Endpoint.classic);
+ $('loginLabel').textContent=email?'Email':reg?'Логин':'Логин или почта';
+ $('username').placeholder=email?'you@example.com':reg?'musicfan':'Логин или почта';
+ $('username').autocomplete=email?'email':'username';
+ $('registerByLogin').textContent=registerEmailMode?'Регистрация по логину без почты':'Регистрация по email с кодом';
 }
 function showKind(){
  const reg=authMode==='register';
- $('profileKind').textContent=onDevice?'На устройстве':'Облачный профиль';
+ $('profileKind').textContent=onDevice?'На устройстве':Endpoint.classic?'Профили 0.6.1':Endpoint.web?'Облако 0.7.0':'Облачный профиль';
+ $('pairCloud').hidden=!mobileApp||onDevice;
  $('changeKind').textContent=onDevice?'В облако':'Локальный профиль';
  $('accessTitle').textContent=reg?(onDevice?'Создай профиль':'Создай аккаунт'):'С возвращением';
  $('accessHint').textContent=onDevice?'Данные останутся здесь. Без облачной синхронизации.':reg?'Сохраняй любимое и собирай свой поток.':'Войди, чтобы продолжить слушать.';
- $('passHelp').textContent=onDevice?'Запомни пароль. Очистка данных удалит локальный профиль.':'Почту можно подтвердить в профиле. Сохрани пароль, сброса по письму пока нет.';
+ $('passHelp').textContent=onDevice?'Запомни пароль. Очистка данных удалит локальный профиль.':'Почту можно подтвердить в профиле. Для регистрации по почте введи email — придёт код. Сброс пароля доступен по привязанной почте.';
+ if(Endpoint.web&&!onDevice){
+   $('accessHint').textContent=Endpoint.classic?'В этом разделе остались профили и плейлисты версии 0.6.1.':'У облака 0.7.0 отдельные аккаунты и плейлисты.';
+   if(Endpoint.classic)$('passHelp').textContent='Сохрани пароль. Для профилей 0.6.1 сброс по почте недоступен.';
+ }
  $('submitLogin').textContent=onDevice?(reg?'Создать на устройстве':'Войти на устройстве'):(reg?'Создать аккаунт':'Войти');
- $('rememberLine').hidden=onDevice||!!API;
+ $('rememberLine').hidden=onDevice||!canRemember;
  $('remedies').hidden=true;
  if(onDevice)$('social').hidden=true;
+ applyAuthStage();
+ updateAuthFields();
 }
 function changeKind(){
  if(busyAuth||profile)return;
+ pendingSignup=null;resetStage=false;resetTicket='';
+ registerEmailMode=true;
  onDevice=!onDevice;loginNonce++;$('rememberMe').checked=false;
  if(!onDevice){
    $('secret').value='';$('confirm').value='';
@@ -293,6 +366,7 @@ function changeKind(){
  tell('loginStatus','');showKind();
 }
 $('changeKind').onclick=$('tryLocal').onclick=changeKind;
+$('registerByLogin').onclick=()=>{if(busyAuth)return;registerEmailMode=!registerEmailMode;showKind();$('username').focus()};
 $('useLogin').onclick=()=>{const v=$('secret').value;setMode('login');$('secret').value=v;$('secret').focus()};
 function showIssue(e){
  tell('loginStatus',authError(e));
@@ -310,9 +384,13 @@ async function loginProof(login,pass){
  const proof=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('FEP Music/key/v2/'+name),iterations:600000},base,256);
  return {name,proof:toHex(proof)};
 }
+// The request's finally block enables the fields before the microtask runs.
+function focusAuthCode(id){
+ queueMicrotask(()=>$(id).focus());
+}
 function pendingAuth(flag){
  busyAuth=flag;
- for(const btn of all('#auth button:not([data-close]):not(#loginApps),#accountForm input'))btn.disabled=flag;
+ for(const btn of all('#auth button:not([data-close]):not(#loginApps),#auth input'))btn.disabled=flag;
  $('accountForm').setAttribute('aria-busy',String(flag));
 }
 $('accountForm').onsubmit=async e=>{
@@ -322,7 +400,12 @@ $('accountForm').onsubmit=async e=>{
  if(!pass)return tell('loginStatus','Введи пароль.');
  if(authMode==='register'&&(pass.length<10||!pass.trim()))return tell('loginStatus','Придумай пароль от 10 символов.');
  if(authMode==='register'&&$('confirm').value!==pass)return tell('loginStatus','Пароли не совпадают.');
- const reg=authMode==='register',device=onDevice,remember=!device&&!API&&$('rememberMe').checked;
+ const reg=authMode==='register',device=onDevice,remember=!device&&canRemember&&$('rememberMe').checked;
+ const emailPattern=/^[^\s@]+@(?:[a-z0-9-]+\.)+[a-z]{2,63}$/i;
+ const wantsEmail=reg&&!device&&!Endpoint.classic&&registerEmailMode;
+ if(wantsEmail&&!emailPattern.test(login))return tell('loginStatus','Введи email для регистрации или выбери «Регистрация по логину без почты».');
+ const emailLogin=reg&&!device&&!Endpoint.classic&&(wantsEmail||login.includes('@'));
+ if(emailLogin&&!emailPattern.test(login))return tell('loginStatus','Проверь адрес почты.');
  $('remedies').hidden=true;
  pendingAuth(true);tell('loginStatus',reg?'Создаём профиль…':'Входим…');
  let step='crypto';
@@ -333,6 +416,18 @@ $('accountForm').onsubmit=async e=>{
    else{
      const proof=await loginProof(login,pass);
      if(attempt!==loginNonce)return;
+     if(emailLogin){
+       step='network';tell('loginStatus','Отправляем код на почту…');
+       data=await request('registerEmail',{name:proof.name,proof:proof.proof,email:login.normalize('NFKC').toLowerCase()});
+       if(attempt!==loginNonce)return;
+       if(!data.pending||!data.ticket)throw Error('invalid');
+       pendingSignup={ticket:data.ticket,masked:data.masked,login:login.normalize('NFKC').toLowerCase(),name:proof.name,proof:proof.proof,remember};
+       $('signupMailInfo').textContent='Код отправлен на '+data.masked+'. Введи его, чтобы завершить регистрацию.';
+       $('signupMailStatus').hidden=true;$('signupMailStatus').textContent='';
+       $('signupCode').value='';$('secret').value='';$('confirm').value='';
+       applyAuthStage();focusAuthCode('signupCode');
+       return;
+     }
      step='network';tell('loginStatus',reg?'Регистрируем на сервере…':'Проверяем данные…');
      data=await request(authMode,proof);
      if(remember&&/^[a-f0-9]{64}$/.test(data.key||'')){
@@ -347,6 +442,88 @@ $('accountForm').onsubmit=async e=>{
    if(profile&&step==='start'){clearProfile();showIssue(Error('start'));return}
    showIssue(err.name==='Error'?err:Error(step));
  }finally{pendingAuth(false)}
+};
+function signupText(s){const el=$('signupMailStatus');el.textContent=s;el.hidden=!s}
+$('signupVerifyForm').onsubmit=async e=>{
+ e.preventDefault();if(busyAuth||!pendingSignup)return;
+ const p=pendingSignup,code=$('signupCode').value.trim(),attempt=loginNonce;
+ if(!/^\d{6}$/.test(code))return signupText('Введи шесть цифр из письма.');
+ pendingAuth(true);signupText('');
+ try{
+   const data=await request('registerEmailVerify',{ticket:p.ticket,code});
+   if(attempt!==loginNonce)return;
+   if(p.remember&&/^[a-f0-9]{64}$/.test(data.key||'')){
+     try{data.remembered=!!(await request('remember',{key:data.key})).ok}catch{data.missed=true}
+   }
+   pendingSignup=null;
+   await finishLogin(data,p.login);
+ }catch(err){if(attempt===loginNonce)signupText(authError(err))}
+ finally{pendingAuth(false)}
+};
+$('signupResend').onclick=async()=>{
+ if(busyAuth||!pendingSignup)return;
+ const p=pendingSignup,attempt=loginNonce;
+ pendingAuth(true);signupText('Отправляем код…');
+ try{
+   const data=await request('registerEmail',{name:p.name,proof:p.proof,email:p.login});
+   if(attempt!==loginNonce)return;
+   if(data.pending&&data.ticket){
+     pendingSignup={...p,ticket:data.ticket,masked:data.masked};
+     $('signupMailInfo').textContent='Код отправлен на '+data.masked+'.';
+     signupText('Письмо отправлено. Код действует 10 минут.');
+     $('signupCode').value='';focusAuthCode('signupCode');
+   }
+ }catch(err){if(attempt===loginNonce)signupText(authError(err))}
+ finally{pendingAuth(false)}
+};
+$('signupCancel').onclick=()=>{
+ if(busyAuth)return;
+ pendingSignup=null;$('signupVerifyForm').reset();$('signupMailStatus').hidden=true;
+ setMode('register');$('username').focus();
+};
+$('forgot').onclick=()=>{
+ if(busyAuth)return;
+ pendingSignup=null;resetStage=true;resetTicket='';
+ $('resetForm').reset();$('resetCodeBox').hidden=true;$('resetSend').hidden=false;
+ tell('resetStatus','');applyAuthStage();$('resetEmail').focus();
+};
+$('resetBack').onclick=()=>{
+ if(busyAuth)return;
+ resetStage=false;resetTicket='';$('resetForm').reset();$('resetCodeBox').hidden=true;$('resetSend').hidden=false;
+ tell('resetStatus','');setMode('login');$('username').focus();
+};
+async function requestResetCode(){
+ if(busyAuth)return;
+ const email=$('resetEmail').value.trim().toLowerCase(),attempt=loginNonce;
+ if(!/^[^\s@]+@(?:[a-z0-9-]+\.)+[a-z]{2,63}$/i.test(email))return tell('resetStatus','Проверь адрес почты.');
+ pendingAuth(true);tell('resetStatus','Отправляем код…');
+ try{
+   const data=await request('resetRequest',{email});
+   if(attempt!==loginNonce)return;
+   resetTicket=data.ticket||'';$('resetCodeBox').hidden=false;$('resetSend').hidden=true;
+   $('resetCode').value='';focusAuthCode('resetCode');
+   tell('resetStatus','Если адрес привязан, письмо отправлено. Код действует 10 минут.');
+ }catch(err){if(attempt===loginNonce)tell('resetStatus',authError(err))}
+ finally{pendingAuth(false)}
+}
+$('resetSend').onclick=requestResetCode;
+$('resetForm').onsubmit=async e=>{
+ e.preventDefault();if(busyAuth)return;
+ if($('resetCodeBox').hidden)return requestResetCode();
+ const login=$('resetLogin').value.trim(),pass=$('resetPass').value,attempt=loginNonce;
+ if(!/^[\p{L}\p{N}_.@+-]{3,120}$/u.test(login))return tell('resetStatus','Логин от 3 символов.');
+ if(!/^\d{6}$/.test($('resetCode').value.trim()))return tell('resetStatus','Введи шесть цифр из письма.');
+ if(pass.length<10||!pass.trim())return tell('resetStatus','Придумай пароль от 10 символов.');
+ if($('resetConfirm').value!==pass)return tell('resetStatus','Пароли не совпадают.');
+ pendingAuth(true);tell('resetStatus','Проверяем код и меняем пароль…');
+ try{
+   const proof=await loginProof(login,pass);if(attempt!==loginNonce)return;
+   const data=await request('resetConfirm',{ticket:resetTicket,code:$('resetCode').value.trim(),name:proof.name,proof:proof.proof});
+   if(attempt!==loginNonce)return;
+   resetStage=false;resetTicket='';$('resetForm').reset();$('resetCodeBox').hidden=true;$('resetSend').hidden=false;
+   await finishLogin(data,login);
+ }catch(err){if(attempt===loginNonce)tell('resetStatus',authError(err))}
+ finally{pendingAuth(false)}
 };
 function loadGsi(){
  if(!googleLoading)googleLoading=new Promise((ok,no)=>{
@@ -381,10 +558,10 @@ async function initGoogle(){
 $('account').onclick=()=>{
  if(!profile)setMode('login');
  updateProfileUI();openBox('auth');
- if(!profile&&!mobileApp&&!onDevice)initGoogle();if(profile&&!profile.device)mailPanel();
+ if(profile&&!profile.device)mailPanel();
 };
 $('auth').oncancel=e=>{if(!profile)e.preventDefault()};
-$('auth').onclose=()=>{if(!profile){openBox('auth');return}loginNonce++;$('accountForm').reset();$('mailForm').reset();$('verifyForm').reset();$('googleButton').replaceChildren()};
+$('auth').onclose=()=>{if(!profile){openBox('auth');return}loginNonce++;pendingSignup=null;resetStage=false;resetTicket='';$('accountForm').reset();$('mailForm').reset();$('verifyForm').reset();$('signupVerifyForm').reset();$('resetForm').reset();$('resetCodeBox').hidden=true;$('resetSend').hidden=false;$('googleButton').replaceChildren()};
 all('[data-auth]').forEach(x=>x.onclick=()=>setMode(x.dataset.auth));
 $('reveal').onclick=()=>{
  const el=$('secret');el.type=el.type==='password'?'text':'password';
@@ -412,10 +589,13 @@ let installEvent;
 window.addEventListener('beforeinstallprompt',e=>{if(mobileApp)return;e.preventDefault();installEvent=e;$('install').hidden=false});
 $('install').onclick=async()=>{if(!installEvent)return;const p=installEvent;installEvent=null;$('install').hidden=true;await p.prompt()};
 
-let scope='all',found=[],lastQuery='',resultsBusy=false,errorNote='',more=false,offset=0,searchTimer,searchId=0,task=null;
+let scope='all',found=[],lastQuery='',resultsBusy=false,errorNote='',more=false,searchTimer,searchId=0,task=null;
+// A failed page must not advance the cursor for its source.
+const nextPages=new Map(),failedPages=new Map();
 const linkLike=q=>/^https?:\/\//i.test(q);
 const textQuery=()=>$('query').value.trim();
 async function getJSON(url,signal){
+ if(url.startsWith('/api/'))url=(await apiOrigin)+url;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),profile?.device?6500:10500);
  const off=()=>controller.abort();
  if(signal?.aborted)off();else signal?.addEventListener('abort',off,{once:true});
@@ -459,7 +639,7 @@ async function lookup(src,q,start,signal){
  if(src==='embed'){
    try{return await resolveLink(q,signal)}catch{}
    const ref=linkData(q);
-   try{return await getJSON(API+'/api/embed?link='+encodeURIComponent(ref.url),signal)}catch{
+   try{return await getJSON('/api/embed?link='+encodeURIComponent(ref.url),signal)}catch{
      if(signal.aborted)throw Error('cancelled');
      return {tracks:[ref],note:'Название не удалось загрузить. Проверь трек в плеере сервиса.'};
    }
@@ -467,7 +647,7 @@ async function lookup(src,q,start,signal){
  const params=new URLSearchParams({src,q:q.slice(0,100),offset:start});
 
  try{
-   const data=await getJSON(API+'/api/search?'+params,signal);
+   const data=await getJSON('/api/search?'+params,signal);
    if(src==='deezer'&&data.tracks?.length===0&&q&&start===0)return await appleSearch(q,start,signal);
    return data;
  }catch(e){
@@ -483,37 +663,55 @@ function schedule(){
  cancelSearch();errorNote='';resultsBusy=true;found=[];more=false;render();
  searchTimer=setTimeout(()=>search(),430);
 }
-function search(append=false){
+function search(append=false,retry=false){
  if(tab!=='online'){render();return}
  cancelSearch();
  const id=searchId,q=lastQuery=textQuery(),link=linkLike(q);
- if(!append){found=[];offset=0;$('list').scrollTop=0}else offset+=18;
+ if(!append){
+   found=[];nextPages.clear();failedPages.clear();$('list').scrollTop=0;
+   const sources=link?['embed']:scope==='all'?['audius']:[scope];
+   if(!link&&Vault.enabled()&&['all','audius'].includes(scope))sources.push('upload');
+   for(const src of sources)nextPages.set(src,0);
+ }
+ const pages=[...(retry?failedPages:nextPages)];
+ if(!pages.length)return;
  task=new AbortController();const signal=task.signal;
- // По умолчанию и в режиме «all» ищем только полные треки. Фрагменты Deezer — явный выбор.
- const sources=link?['embed']:scope==='all'?['audius']:[scope];
- let blocks=[],failed=[],start=found.slice(),left=sources.length;
+ const blocks=[],start=found.slice();
+ let left=pages.length;
  more=false;resultsBusy=true;errorNote='';render();
- sources.forEach(async(src,i)=>{
+ pages.forEach(async([src,offset],i)=>{
    try{
      const r=await lookup(src,q,offset,signal);
      if(id!==searchId)return;
      blocks[i]=[...collect(r.tracks).values()];
-     if(r.more&&offset<180)more=true;
+     failedPages.delete(src);
+     if(r.more&&offset<(src==='upload'?99990:180))nextPages.set(src,offset+18);
+     else nextPages.delete(src);
      if(r.note)errorNote=r.note;
-   }catch{if(id===searchId)failed.push(providers[src]||'ссылка')}
+   }catch{
+     if(id===searchId){failedPages.set(src,offset);nextPages.delete(src)}
+   }
    finally{
      if(id!==searchId)return;
      const out=Discovery.rank([...start,...blocks.flatMap(block=>block||[])],q);
      resultsBusy=--left>0;
-     if(!resultsBusy||!q||!blocks[0]||blocks[1])found=out;
-     if(!resultsBusy&&failed.length)errorNote=link?'Нужна публичная ссылка на трек, плейлист или альбом Spotify или SoundCloud.':failed.length===sources.length?'Поиск недоступен. Проверь интернет или открой «Мои».':'Источник временно недоступен · '+failed.join(', ');
+     found=out;
+     more=nextPages.size>0;
+     if(!resultsBusy&&failedPages.size){
+       const names=[...failedPages.keys()].map(src=>providers[src]||'ссылка');
+       errorNote=link?'Нужна публичная ссылка на трек, плейлист или альбом Spotify или SoundCloud.':
+         'Не удалось загрузить '+names.join(', ')+'.'+(found.length?'':' Проверь подключение или открой «Мои».');
+     }
      render();
    }
  });
 }
 function setTab(which){
  if(ready04)page04('results',which);
- const changed=tab!==which;tab=which;cancelSearch();
+ const changed=tab!==which;
+ if(!changed&&which==='online'&&resultsBusy)return;
+ if(changed&&resultsBusy)found=[];
+ tab=which;cancelSearch();
  if(changed)$('query').value=which==='online'?lastQuery:'';
  $('list').scrollTop=0;
  if(which==='online'&&(!found.length||textQuery()!==lastQuery))search();else render();
@@ -548,16 +746,22 @@ function render(){
    action.onclick=()=>profile?syncFavorites():$('account').click();alert.append(action);
  }
  tell('statusLine',online?errorNote:'');
- if(online&&errorNote&&!link){const retry=tag('button','','Повторить');retry.onclick=()=>search();$('statusLine').append(retry)}
+ if(online&&errorNote&&!link&&failedPages.size){const retry=tag('button','','Повторить');retry.onclick=()=>search(true,true);$('statusLine').append(retry)}
  const block=document.createDocumentFragment();
- if(!items.length&&tab==='lists'&&!working)block.append(tag('p','empty',s?'Ничего не найдено.':'Нажми «Перенести», чтобы добавить плейлист из другого сервиса.'));
- else if(!items.length&&tab==='wave'&&!working)block.append(tag('p','empty',s?'Ничего не найдено.':'Выбери основу и нажми «Слушать поток».'));
- else if(!items.length)block.append(tag('p','empty',working?(likes?'Получаем избранное…':'Ищем музыку…'):online&&errorNote?'Не удалось получить треки.':online||s?'Ничего не нашлось. Попробуй другое название.':'Нажми на сердечко рядом с треком, чтобы добавить его сюда.'));
+ if(!items.length&&!(online&&errorNote&&!working)){
+   if(working)block.append(tag('p','empty',likes?'Получаем избранное…':'Ищем музыку…'));
+   else if(online||s)block.append(emptyState('search','Ничего не нашлось','Попробуй другое название или имя исполнителя.'));
+   else if(likes)block.append(emptyState('favorites','В избранном пока пусто','Нажми на сердечко рядом с треком, чтобы сохранить его здесь.'));
+   else if(tab==='lists')block.append(tag('p','empty','Нажми «Перенести», чтобы добавить плейлист из другого сервиса.'));
+   else if(tab==='wave')block.append(tag('p','empty','Выбери основу и нажми «Слушать поток».'));
+   else block.append(tag('p','empty','Добавь музыку с устройства.'));
+ }
  for(const t of items){
    const item=tag('div','row'),pick=tag('button','pick'),thumb=tag('span','thumb'),info=tag('span','names'),like=tag('button','heart');
    item.dataset.id=t.id;setCover(thumb,t);
    const name=tag('strong','',t.title),artist=tag('small','',t.artist+(t.versionTag?' · '+t.versionTag:'')+(remote(t)&&providers[t.source]!==t.artist?' · '+providers[t.source]:''));
-   const dur=tag('span','dur',widget(t)&&t.source!=='apple'?'↗':t.duration?secs(t.duration):'–:––');
+   const dur=tag('span','dur');
+   dur.append(tag('span','durationValue',widget(t)&&t.source!=='apple'?'↗':t.duration?secs(t.duration):'–:––'));
    if(t.source==='audius'||t.source==='deezer'||t.source==='apple')dur.prepend(tag('small',t.source==='audius'?'full':'',t.source==='audius'?'Целиком':'Фрагмент'));
    info.append(name,artist);pick.append(thumb,info,dur);
    pick.title=t.title+' — '+t.artist;
@@ -571,6 +775,7 @@ function render(){
    like.innerHTML=ic('heart');heart(like,t);like.onclick=()=>toggleStar(t);
    if(t.local&&profile)like.hidden=true;
    item.append(pick,like);
+   if(t.source==='upload')item.append(Vault.more(t));
    if(tab==='wave'){const skip=tag('button','ban','×');label(skip,'Не рекомендовать · '+t.title);skip.onclick=()=>reject(t);item.append(skip)}
    if(t.local){
      const del=tag('button','remove');del.innerHTML=ic('close');label(del,'Убрать только из плеера · '+t.title);
@@ -688,10 +893,10 @@ $('fromLikes').onclick=()=>{openImport('');showPreview([...fav().values()].slice
 function mailText(s){tell('mailStatus',s)}
 async function mailPanel(){
  const p=profile;if(!p)return;
- $('mailForm').hidden=true;$('verifyForm').hidden=true;tell('verified','');mailText('Проверяем адрес…');
+ mailChanging=false;$('mailForm').hidden=true;$('verifyForm').hidden=true;$('changeMail').hidden=true;tell('verified','');mailText('Проверяем адрес…');
  try{
    const a=await request('contact',{key:p.key});if(profile!==p)return;
-   if(a.masked){tell('verified','✓ '+a.masked);mailText('Адрес подтверждён.');return}
+   if(a.masked){tell('verified','✓ '+a.masked);mailText('Адрес подтверждён.');$('changeMail').hidden=Endpoint.classic;return}
    if(!a.ready){mailText('Привязка будет доступна после подключения отправителя писем.');return}
    $('mailForm').hidden=false;
    $('verifyForm').hidden=Date.now()-mailTime>600000;
@@ -699,14 +904,20 @@ async function mailPanel(){
  }catch{if(profile===p)mailText('Не удалось получить статус почты.')}
 }
 function mailError(e){
- return ({'bad-code':'Неверный код. Проверь шесть цифр.','mail-off':'Отправка пока не подключена.','mail-format':'Проверь адрес почты.',expired:'Код устарел или попытки закончились. Запроси новый.',already:'Этот адрес или профиль уже привязан.',wait:'Подожди перед повторной отправкой. Число запросов ограничено.','mail-failed':'Почтовый сервис не принял письмо. Попробуй позже.'})[e.message]||'Проверь подключение и повтори попытку.';
+ return ({'bad-code':'Неверный код. Проверь шесть цифр.','mail-off':'Отправка пока не подключена.','mail-format':'Проверь адрес почты.',expired:'Код устарел или попытки закончились. Запроси новый.',already:'Этот адрес или профиль уже привязан.','mail-taken':'Этот адрес уже привязан к другому аккаунту.',wait:'Подожди перед повторной отправкой. Число запросов ограничено.','mail-failed':'Почтовый сервис не принял письмо. Попробуй позже.'})[e.message]||'Проверь подключение и повтори попытку.';
 }
+$('changeMail').onclick=()=>{
+ if(busyAuth||!profile)return;
+ mailChanging=true;$('mailForm').hidden=false;$('mailForm').reset();$('verifyForm').hidden=true;
+ mailText('Введи новый адрес. Код придёт на него.');$('mailAddress').focus();
+};
 $('mailForm').onsubmit=async e=>{
  e.preventDefault();const p=profile;if(!p)return;
  if(Date.now()-mailTime<60000)return mailText('Повторная отправка через '+Math.ceil((60000-Date.now()+mailTime)/1000)+' с.');
  $('askCode').disabled=true;mailText('Отправляем письмо…');
  try{
-   const r=await request('sendCode',{key:p.key,email:$('mailAddress').value.trim()});if(p!==profile)return;
+   const fields={key:p.key,email:$('mailAddress').value.trim()};if(mailChanging)fields.change=true;
+   const r=await request('sendCode',fields);if(p!==profile)return;
    if(r.sent){mailTime=Date.now();$('verifyForm').hidden=false;$('mailCode').value='';$('mailCode').focus();mailText('Письмо отправлено на '+r.masked+'. Код действует 10 минут.');$('askCode').textContent='Отправить ещё раз'}
  }catch(err){if(profile===p)mailText(mailError(err))}
  finally{$('askCode').disabled=false}
@@ -726,7 +937,7 @@ async function resolveLink(raw,signal){
  if(!/^(?:(?:www\.|m\.)?soundcloud\.com|on\.soundcloud\.com|spotify\.link|open\.spotify\.com|(?:www\.)?audius\.co|(?:www\.|link\.)?deezer\.com|deezer\.page\.link|music\.apple\.com)$/.test(addr.hostname))throw Error('link');
  addr.hash='';
  for(const k of [...addr.searchParams.keys()])if(!(addr.hostname==='music.apple.com'&&k==='i'))addr.searchParams.delete(k);
- return getJSON(API+'/api/import?link='+encodeURIComponent(addr.href),signal);
+ return getJSON('/api/import?link='+encodeURIComponent(addr.href),signal);
 }
 function csvRow(row,sep){
  const values=[];let str='',quoted=false;
@@ -951,23 +1162,24 @@ async function buildWave(start=false,extend=false){
    if(seedId&&!seeds.length){wave=[];tell('waveNote','Плейлист пуст. Выбери другой в настройках потока.');return}
    const fallback=!seeds.length;
    if(fallback&&remote(cur)&&mode!=='wave')seeds.push(cur);
-   const pref=preferences(seeds),n=round++%6,tasks=[];
+   const pref=preferences(seeds.filter(t=>t.source!=='upload')),n=round++%6,tasks=[];
    const names=pref.artists.map(a=>a[0]);
    const artists=names.length?[...new Set([names[0],names[(n+1)%names.length]])]:[];
-   const fetchTracks=(src,q,offset=0)=>profile?.device?lookup(src,q,offset,signal):getJSON(API+'/api/search?'+new URLSearchParams({src,q:q.slice(0,100),offset}),signal);
+   const fetchTracks=(src,q,offset=0)=>profile?.device?lookup(src,q,offset,signal):getJSON('/api/search?'+new URLSearchParams({src,q:q.slice(0,100),offset}),signal);
    for(const artist of artists){
      tasks.push(fetchTracks('audius',artist));
      if(!genre&&clips)tasks.push(fetchTracks('deezer',artist,n%2*18));
    }
+   if(Vault.enabled())tasks.push(fetchTracks('upload',genre||'',0));
    const dzSeeds=seeds.filter(t=>t.source==='deezer');
    if(dzSeeds.length&&!genre&&clips){
      const key=dzSeeds[n%dzSeeds.length].id.slice(7);
-     tasks.push(getJSON(API+'/api/search?src=radio&id='+key+'&offset='+(n%2*12),signal)
+     tasks.push(getJSON('/api/search?src=radio&id='+key+'&offset='+(n%2*12),signal)
        .then(r=>({tracks:(r.tracks||[]).map(t=>({...t,related:true}))})));
    }
    const genres=genre?[genre]:pref.genres.slice(0,2).map(([v])=>v);
    if(!genres.length)genres.push(flavor==='slow'?'Lo-Fi':flavor==='fast'?'Dance':'');
-   for(const g of genres)tasks.push(getJSON(API+'/api/import?'+new URLSearchParams({kind:'genre',g,n}),signal));
+   for(const g of genres)tasks.push(getJSON('/api/import?'+new URLSearchParams({kind:'genre',g,n}),signal));
    if(!genre&&!homeSongs.length)tasks.push(fetchTracks('audius','',n%4*18));
    if(!genre&&clips&&!artists.length)tasks.push(fetchTracks('deezer','',n%3*18));
    timer=setTimeout(()=>waveCtrl?.signal===signal&&waveCtrl.abort(),8500);
@@ -1041,13 +1253,14 @@ function progress(){
 function updateMedia(){
  if('mediaSession' in navigator&&'MediaMetadata' in window)try{
    const md={title:cur.title,artist:cur.artist,album:'FEP Music'};
-   if(cur.cover&&!cur.cover.startsWith('data:image/svg'))md.artwork=[{src:cur.cover}];
+   const art=cur.cover&&!cur.cover.startsWith('data:image/svg')?cur.cover:fallbackArt(cur);
+   if(art)md.artwork=[{src:art}];
    navigator.mediaSession.metadata=new MediaMetadata(md);
  }catch{}
 }
 function showTrack(){
  if(ready04&&cur.id)lyricScreen.sync();
- $('now').textContent=cur.title;$('who').textContent=cur.artist;$('now').title=cur.title;
+ $('now').textContent=$('now').title=cur.title;$('who').textContent=$('who').title=cur.artist;
  $('miniName').textContent=cur.title;
  document.documentElement.style.setProperty('--accent',cur.accent);
  document.documentElement.style.setProperty('--halo',cur.halo);
@@ -1056,6 +1269,7 @@ function showTrack(){
  $('star').hidden=!!profile&&!!cur.local;heart($('star'),cur);updateMedia();refreshPlay();progress();
 }
 function clearPlayer(){
+ connecting=false;requestedPlay=false;
  ++sel;clearTimeout(stallTimer);cur=EMPTY;mode='music';lineUp=[];bag=[];historyIds=[];
  for(const a of [deviceAudio,streamAudio]){a.pause();a.removeAttribute('src');a.load()}
  $('widget').replaceChildren();audio=deviceAudio;miniVisible();
@@ -1063,8 +1277,9 @@ function clearPlayer(){
 }
 function unavailable(id){
  if(id!==sel)return;
+ connecting=false;
  clearTimeout(stallTimer);
- tell('playInfo','Трек сейчас недоступен. Открой его на сайте сервиса или выбери другой.');
+ tell('playInfo',cur.source==='upload'?'Запись недоступна. Обнови список загрузок.':'Трек сейчас недоступен. Открой его на сайте сервиса или выбери другой.');
  if(mode==='wave'&&requestedPlay&&profile){
    if(flowFailures.has(cur.id))return;
    flowFailures.add(cur.id);
@@ -1079,6 +1294,7 @@ function unavailable(id){
 }
 function choose(t,autoplay){
  if(!t?.id)return;
+ connecting=false;
  clearTimeout(stallTimer);audio.pause();cur=t;const id=++sel;
  $('play').removeAttribute('aria-busy');
  if(switchAudio(t,autoplay))return;
@@ -1090,7 +1306,7 @@ function choose(t,autoplay){
  showTrack();if(autoplay)play();
 }
 function play(){
- if(!profile)return;
+ if(!profile||connecting)return;
  if(!cur.id){launchFlow();return}
  if(widget(cur)){toDeck();return}
  if(remote(cur)&&(audio.error||!audio.getAttribute('src'))){choose(cur,true);return}
@@ -1103,7 +1319,24 @@ function play(){
    refreshPlay();
  }});
 }
-function toggle(){playing()?audio.pause():play()}
+function pausePlayback(){
+ requestedPlay=false;clearTimeout(stallTimer);
+ if(connecting){
+   // Invalidate the outstanding URL lookup before it can start playback.
+   ++sel;connecting=false;tell('playInfo','');refreshPlay();
+ }
+ audio.pause();
+}
+function toggle(){playing()||connecting?pausePlayback():play()}
+// The queue preview and Next use the same draw order. The last ID is next.
+function prepareShuffle(q){
+ const available=new Set(q.map(t=>t.id));
+ available.delete(cur.id);
+ bag=bag.filter(id=>available.has(id));
+ if(bag.length||!cycle&&historyIds.length>=available.size)return;
+ bag=[...available];
+ for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}
+}
 function step(dir,end=false){
  if(mode==='wave'&&dir===1&&!cycle&&!mix&&lineUp.at(-1)===cur){buildWave(true,true);return}
  if(dir<0&&audio.currentTime>3.5&&!end){audio.currentTime=0;progress();return}
@@ -1111,15 +1344,19 @@ function step(dir,end=false){
  if(end&&cycle===2){audio.currentTime=0;play();return}
  let t;
  if(mix&&q.length>1){
-   if(dir<0)while(historyIds.length&&!t){const id=historyIds.pop();t=q.find(a=>a.id===id)}
+   if(dir<0){
+     while(historyIds.length&&!t){const id=historyIds.pop();t=q.find(a=>a.id===id)}
+     if(!t){audio.currentTime=0;progress();return}
+   }
    if(!t){
+     prepareShuffle(q);
      if(!bag.length){
-       if(end&&!cycle&&historyIds.length>=q.length-1){audio.currentTime=0;audio.pause();historyIds=[];return}
-       bag=q.filter(a=>a!==cur).map(a=>a.id);
-       for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}
+       if(end){audio.currentTime=0;audio.pause();progress();refreshPlay();return}
+       historyIds=[];prepareShuffle(q);
      }
-     t=q.find(a=>a.id===bag.pop());
-     if(dir>0)historyIds.push(cur.id);
+     const nextId=bag.pop();
+     t=q.find(a=>a.id===nextId);
+     if(t&&dir>0)historyIds.push(cur.id);
      if(historyIds.length>q.length*2)historyIds.shift();
    }else{bag=[...bag.filter(id=>id!==t.id&&id!==cur.id),cur.id]}
  }else{
@@ -1134,27 +1371,27 @@ $('prev').onclick=()=>step(-1);
 $('next').onclick=$('miniNext').onclick=()=>step(1);
 $('back').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 $('play').onclick=$('miniPlay').onclick=toggle;
-$('shuffle').onclick=()=>{mix=!mix;historyIds=[];bag=[];press($('shuffle'),mix);notify(mix?'Случайный порядок':'По порядку')};
-$('loop').onclick=()=>{cycle=(cycle+1)%3;const v=['Повтор выключен','Повтор очереди','Повтор трека'][cycle];press($('loop'),cycle);$('loop').innerHTML=ic(cycle===2?'one':'loop');label($('loop'),v);notify(v)};
+$('shuffle').onclick=()=>{mix=!mix;historyIds=[];bag=[];press($('shuffle'),mix);if(page==='turn')drawTurn();notify(mix?'Случайный порядок':'По порядку')};
+$('loop').onclick=()=>{cycle=(cycle+1)%3;const v=['Повтор выключен','Повтор очереди','Повтор трека'][cycle];press($('loop'),cycle);$('loop').innerHTML=ic(cycle===2?'one':'loop');label($('loop'),v);if(page==='turn')drawTurn();notify(v)};
 $('scrub').oninput=e=>jump(+e.target.value);
 audio.ontimeupdate=progress;audio.ondurationchange=progress;
 audio.onloadedmetadata=()=>{
  audio.playbackRate=rate;
  if(Number.isFinite(audio.duration)){
    if(cur.id&&cur.source!=='deezer')cur.duration=audio.duration;
-   for(const node of $('list').querySelectorAll('.row'))if(node.dataset.id===cur.id)node.querySelector('.dur').textContent=secs(cur.duration);
+   for(const node of $('list').querySelectorAll('.row'))if(node.dataset.id===cur.id)node.querySelector('.durationValue').textContent=secs(cur.duration);
  }
  progress();
 };
 audio.onplay=audio.onpause=refreshPlay;
 audio.onended=()=>step(1,true);
 audio.onerror=()=>{if(audio.error){notify('Не удалось прочитать аудио. Выбери другой файл или формат.');refreshPlay()}};
-let playInSight=false,requestedPlay=false;
+let playInSight=false,requestedPlay=false,connecting=false;
 const deck=document.querySelector('.deck');
 function miniVisible(){$('mini').hidden=!cur.id||!profile}
 function toDeck(){if(profile&&cur.id)openBox('player04')}
 function switchAudio(t,autoplay){
- $('nowTools').hidden=!remote(t);$('rejectSong').hidden=mode!=='wave';
+ $('nowTools').hidden=!remote(t)||t.source!=='upload'&&mode!=='wave';$('rejectSong').hidden=mode!=='wave';
  if(audio===streamAudio){streamAudio.removeAttribute('src');streamAudio.load()}
  audio=remote(t)?streamAudio:deviceAudio;
  const isWidget=widget(t);
@@ -1162,8 +1399,11 @@ function switchAudio(t,autoplay){
  deck.classList.toggle('embedded',isWidget);
  $('sourceLine').hidden=!remote(t);
  $('format').textContent=({apple:'Плеер Apple Music',audius:'Полный трек',deezer:'Фрагмент трека',spotify:'Плеер Spotify',soundcloud:'Плеер SoundCloud'})[t.source]||'';
+ $('origin').hidden=$('copySong').hidden=!t.url||t.source==='upload';
+ $('cloudAction').hidden=t.source!=='upload';
+ if(t.source==='upload')$('format').textContent='FEP Music · Полная запись';
  $('origin').textContent=remote(t)?'Открыть в '+providers[t.source]+' ↗':'';
- if(remote(t))$('origin').href=t.url;else $('origin').removeAttribute('href');
+ if(remote(t)&&t.url)$('origin').href=t.url;else $('origin').removeAttribute('href');
  tell('playInfo','');
  $('onlineEQ').hidden=!remote(t);
  for(const id of ['eqTitle','bands','presets'])$(id).hidden=remote(t)||(id==='presets'&&!eqSupported);
@@ -1179,10 +1419,17 @@ function switchAudio(t,autoplay){
 function startOnline(t,start,id){
  const attach=src=>{
    if(id!==sel)return;
+   connecting=false;
    audio.src=src;audio.load();audio.playbackRate=rate;
-   if(start)play();
+   if(start)play();else refreshPlay();
  };
+ connecting=start&&t.source!=='audius';
  showTrack();
+ if(t.source==='upload'){
+   tell('playInfo','Подключаем запись…');
+   Vault.stream(t).then(attach).catch(e=>{if(id===sel){if(e.message==='credentials')handleLibraryError(e);else unavailable(id)}});
+   return;
+ }
  if(t.source==='audius'){
    attach('https://api.audius.co/v1/tracks/'+t.id.slice(7)+'/stream?app_name=FEPMusic');
    return;
@@ -1190,7 +1437,7 @@ function startOnline(t,start,id){
  const expire=Number(t.sample?.match(/exp=(\d+)/)?.[1]||0);
  if(t.sample&&(!expire||expire*1000>Date.now()+60000)){attach(t.sample);return}
  tell('playInfo','Загружаем фрагмент…');
- getJSON(API+'/api/search?id='+t.id.slice(7)).then(data=>{
+ getJSON('/api/search?id='+t.id.slice(7)).then(data=>{
    if(id!==sel)return;
    const source=song(data.tracks[0]);
    if(!source?.sample)throw Error('preview');
@@ -1221,7 +1468,7 @@ $('back').onclick=toDeck;
 if('IntersectionObserver' in window)new IntersectionObserver(items=>{playInSight=items[0].isIntersecting;miniVisible()}).observe($('play'));
 
 if('mediaSession' in navigator){
- const handlers={play,pause:()=>audio.pause(),nexttrack:()=>step(1),previoustrack:()=>step(-1),seekto:e=>jump(e.seekTime),seekforward:e=>jump(audio.currentTime+(e.seekOffset||10)),seekbackward:e=>jump(audio.currentTime-(e.seekOffset||10))};
+ const handlers={play,pause:pausePlayback,nexttrack:()=>step(1),previoustrack:()=>step(-1),seekto:e=>jump(e.seekTime),seekforward:e=>jump(audio.currentTime+(e.seekOffset||10)),seekbackward:e=>jump(audio.currentTime-(e.seekOffset||10))};
  for(const [a,f] of Object.entries(handlers))try{navigator.mediaSession.setActionHandler(a,f)}catch{}
 }
 document.addEventListener('keydown',e=>{
@@ -1476,7 +1723,7 @@ function page04(name,what=''){
  document.body.dataset.page=name;paintRoom();
  const active=name==='results'?(what==='online'?'search':what==='wave'?'turn':'mine'):name;
  all('[data-go]').forEach(x=>{const hit=x.dataset.go===active;press(x,hit);if(hit)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
- if(name==='mine'){drawMine();if(profile){refreshLists(false);syncFavorites()}}
+ if(name==='mine'){drawMine();if(Vault.enabled())Vault.refresh();if(profile){refreshLists(false);syncFavorites()}}
  if(name==='club')reloadClub();
  if(name==='turn')drawTurn();
  if(name==='start'){paintHero()}
@@ -1503,19 +1750,14 @@ function playGroup(t,arr,source='online'){
 function basicRow(t,items,source='online'){
  const row=tag('div','row row04'),pick=makeBtn('',()=>playGroup(t,items,source),'pick'),thumb=tag('span','thumb'),names=tag('span','names');
  row.dataset.song=t.id;setCover(thumb,t);names.append(tag('strong','',t.title),tag('small','',t.artist));
+ pick.title=t.title+' — '+t.artist;
  pick.append(thumb,names,tag('span','dur',t.duration?secs(t.duration):''));
  const like=makeBtn('',()=>toggleStar(t),'heart','heart');heart(like,t);like.hidden=!!profile&&t.local;
- row.append(pick,like);row._record=t;return row
+ row.append(pick,like);row._record=t;markPlaying(row,t.id===cur.id,playing());return row
 }
 function showSongs(box,items,source,empty='Здесь пока нет треков.'){
- box.replaceChildren(...items.map(t=>basicRow(t,items,source)));if(!items.length)box.append(tag('p','muted empty04',empty));
-}
-function artwork(div,song){
- setCover(div,song);
- if(song.cover&&/^https:/.test(song.cover)){
-  const img=new Image();div._art=song.id;
-  img.onerror=()=>{if(div._art===song.id)setCover(div,EMPTY)};img.src=song.cover;
- }else div._art=song.id;
+ box.replaceChildren(...items.map(t=>basicRow(t,items,source)));
+ if(!items.length)box.append(typeof empty==='string'?tag('p','muted empty04',empty):empty());
 }
 function drawSignal(el){
  const uid='tones-'+el.id;
@@ -1527,7 +1769,7 @@ function drawSignal(el){
  el.innerHTML=svg+'</g></svg>';
 }
 function paintHero(){
- const on=inFlow()&&playing(),b=$('heroPlay'),state=waveBusy?'loading':on?'pause':'play';
+ const on=inFlow()&&(playing()||connecting),b=$('heroPlay'),state=waveBusy?'loading':on?'pause':'play';
  if(b.dataset.state!==state){
    b.dataset.state=state;
    b.innerHTML=(waveBusy?'<span class="loading04"></span>':ic(state))+(waveBusy?'Подбираю…':on?'Пауза':inFlow()?'Продолжить':'Слушать');
@@ -1538,8 +1780,8 @@ function paintHero(){
  $('heroText').textContent=waveBusy?'Собираю очередь…':on?cur.artist+' · '+cur.title:
    [basis||($('flowGenre').value?'По жанру':'Подборка дня'),$('flowGenre').value,style].filter(Boolean).join(' · ');
  $('flowHint').textContent=on?'В эфире':basis?'На твоей волне':'Персональное радио';
- $('playingArt').hidden=!on||!cur.cover;
- if(on&&cur.cover&&$('playingArt')._art!==cur.id)artwork($('playingArt'),cur);
+ $('playingArt').hidden=!on;
+ if(on)setCover($('playingArt'),cur);
 }
 function paintMini(){
  miniVisible();$('miniArtist').textContent=cur.artist+(cur.source==='deezer'?' · Фрагмент':'');
@@ -1549,7 +1791,7 @@ function paintMini(){
  paintHero();
  if(page==='mine')drawMine();
  if(page==='turn')drawTurn();
- for(const r of all('.row04')){r.classList.toggle('active',r.dataset.song===cur.id);heart(r.querySelector('.heart'),r._record)}
+ for(const r of all('.row04')){markPlaying(r,r.dataset.song===cur.id,playing());heart(r.querySelector('.heart'),r._record)}
 }
 let homeTask,homeLoading=false;
 function drawHome(){
@@ -1558,13 +1800,13 @@ function drawHome(){
  $('releases').hidden=!items.length;
  $('newRail').replaceChildren(...items.slice(0,showAll?20:10).map(t=>{
   const b=makeBtn('',()=>playGroup(t,items),'coverItem');
-  const cover=tag('span','art');artwork(cover,t);const play=tag('span','coverPlay');play.innerHTML=ic('play');cover.append(play);
+  const cover=tag('span','art');setCover(cover,t);const play=tag('span','coverPlay');play.innerHTML=ic('play');cover.append(play);
   b.append(cover,tag('strong','',t.title),tag('small','',t.artist));return b
  }));
  $('allReleases').hidden=items.length<=2;
  showSongs($('hotTracks'),homeSongs.slice(0,6),'online',homeLoading||!profile?'Загружаю каталог…':'Не удалось получить треки.');
  if(!homeLoading&&profile&&!homeSongs.length)$('hotTracks').append(makeBtn('Обновить',loadHome,'pill04','update'),makeBtn('Открыть файл',()=>$('files').click(),'pill04','add'));
- $('onAir').querySelector('h2').textContent='Сейчас слушают';
+ $('onAir').querySelector('h2').textContent=homeSongs[0]?.source==='upload'?'От слушателей':'Сейчас слушают';
  paintHero();
 }
 async function loadHome(){
@@ -1572,19 +1814,23 @@ async function loadHome(){
  if(navigator.onLine===false){homeLoading=false;drawHome();return}
  homeLoading=true;drawHome();
  const trending=async()=>{
-   for(const src of ['audius']){
+   for(const src of (Vault.enabled()?['audius','upload']:['audius'])){
      try{
-       const r=src==='audius'&&profile?.device?await lookup(src,'',0,signal):await getJSON(API+'/api/search?src='+src,signal);
+       const r=src==='audius'&&profile?.device?await lookup(src,'',0,signal):await getJSON('/api/search?src='+src,signal);
        if(signal.aborted)return;
        const data=[...collect(r.tracks).values()].filter(t=>t.duration>20&&!widget(t));
        if(!data.length)continue;
        homeSongs=data;
-       if(scope==='all'&&!textQuery()&&!lastQuery&&!found.length){found=homeSongs;more=!!r.more;render()}
+       if(!Vault.enabled()&&scope==='all'&&tab==='online'&&!resultsBusy&&!errorNote&&!textQuery()&&!lastQuery&&!found.length){
+         found=homeSongs;more=!!r.more;nextPages.clear();failedPages.clear();
+         if(more)nextPages.set(src,18);
+         render();
+       }
        drawHome();break;
      }catch{if(signal.aborted)return}
    }
  };
- const fresh=getJSON(API+'/api/search?src=fresh',signal).then(r=>{if(!signal.aborted){freshSongs=[...collect(r.tracks).values()];drawHome()}});
+ const fresh=getJSON('/api/search?src=fresh',signal).then(r=>{if(!signal.aborted){freshSongs=[...collect(r.tracks).values()];drawHome()}});
  await Promise.allSettled([trending(),fresh]);if(!signal.aborted){homeLoading=false;drawHome()}
 }
 function launchFlow(refresh=false){
@@ -1595,26 +1841,46 @@ function launchFlow(refresh=false){
  keepHome=page==='start'||page==='turn';buildWave(true);
 }
 function drawTurn(){
- const last=turnFilter==='last',list=last?recent04:queue();
+ const last=turnFilter==='last',q=queue();
+ let list=last?recent04:q.slice(q.indexOf(cur));
+ if(!last&&mix&&q.length>1){
+   prepareShuffle(q);
+   const byId=new Map(q.map(t=>[t.id,t]));
+   list=[cur,...bag.slice().reverse().map(id=>byId.get(id))];
+ }else if(!last&&cycle===1)list.push(...q.slice(0,q.indexOf(cur)));
  $('turnTitle').textContent=last?'Недавние':'Очередь';
  press($('upNext'),!last);press($('turnLast'),last);
- showSongs($('queue04'),list,!last&&mode==='wave'?'wave':'online','Начни слушать музыку. История видна до закрытия плеера.');
+ showSongs($('queue04'),list,!last&&mode==='wave'?'wave':'online',()=>last
+   ?emptyState('queue','История пока пуста','Здесь появятся треки, которые ты слушал за этот сеанс.')
+   :emptyState('queue','Очередь пуста','Включи трек или запусти «Мой поток».'));
+ if(!last)for(const row of $('queue04').children){
+   const t=row._record;
+   if(!t)continue;
+   row.querySelector('.pick').onclick=()=>{
+     if(t.id===cur.id){toggle();return}
+     if(mix){bag=bag.filter(id=>id!==t.id);historyIds.push(cur.id)}
+     choose(t,true);
+   };
+ }
 }
 function drawMine(){
  const holder=$('mineGrid'),content=$('mySongs'),term=norm($('mineQuery').value);
  const fits=s=>norm(s).includes(term),local=tracks.filter(t=>t.local),likedAll=owned();
- const music=uniqueById([...likedAll,...local,...shelfTracks]);
+ const music=uniqueById([...likedAll,...local,...Vault.rows,...shelfTracks]);
  holder.replaceChildren();content.replaceChildren();
  const add=(name,summary,cls,icon,fn,t)=>{
   if(term&&!fits(name))return;
   const item=makeBtn('',fn,'coverItem'),tile=tag('span','mineTile '+cls);
-  if(icon)tile.innerHTML=ic(icon);if(t){tile.classList.add('art');artwork(tile,t)}
+  if(icon)tile.innerHTML=ic(icon);if(t){tile.classList.add('art');setCover(tile,t)}
   item.append(tile,tag('strong','',name),tag('small','',summary));holder.append(item)
  };
  all('[data-filter]').forEach(el=>press(el,el.dataset.filter===mineFilter));
+ if(mineFilter==='uploads'&&Vault.enabled()){Vault.draw(content,term);return}
  if(mineFilter==='all'){
   add('Любимое',count04(likedAll.length),'likeTile','heart',()=>setTab('favorites'));
+  if(Vault.enabled())add('Мои загрузки',Vault.rows.length?count04(Vault.rows.length):'Добавить трек','cloudTile','send7',Vault.browse);
   add('На устройстве',count04(local.length),'downTile','store',()=>setTab('music'));
+  if(Vault.enabled())add('От слушателей','Общий каталог','catalogTile','headset',()=>{cancelSearch();scope='upload';lastQuery='';found=[];$('query').value='';setTab('online')});
  }
  if(['all','lists'].includes(mineFilter)){
   for(const l of lists)add(l.name,count04(l.count),'listTile','music',()=>{shelfId=l.id;setTab('lists')},l.items?.[0]);
@@ -1635,11 +1901,12 @@ function drawMine(){
    if(list.length)showSongs(content,list,'online')
  }
  if(!holder.childElementCount&&!content.childElementCount){
-   content.append(tag('p','empty04',term?'Ничего не найдено.':'Добавь любимые песни или файлы с устройства.'),makeBtn('Добавить музыку',addMusic,'pill04 light','plus'))
+   content.append(term?emptyState('search','Ничего не нашлось','Попробуй другое название или имя исполнителя.'):tag('p','empty04','Добавь любимые песни или файлы с устройства.'),makeBtn('Добавить музыку',addMusic,'pill04 light','plus'))
  }
 }
 function addMusic(){
  const el=section04('Добавить музыку');
+ if(Vault.enabled())el.append(option04('Загрузить на сервер','send7',()=>{dismiss04();Vault.openForm()}));
  el.append(option04('По ссылке или из файла','chain',()=>{dismiss04();openImport('')}),option04('Музыка с устройства','store',()=>{dismiss04();$('add').click()}),option04('Из любимых треков','heart',()=>{dismiss04();if(fav().size)$('fromLikes').click();else setTab('favorites')}),option04('Найти в каталоге','search',()=>visit('search')));
 }
 function start04(){
@@ -1647,7 +1914,7 @@ function start04(){
  document.body.classList.toggle('still',!!st.still||matchMedia('(prefers-reduced-motion: reduce)').matches&&st.still!==false);
  document.body.classList.toggle('mono',!!st.mono);document.body.classList.toggle('withLabels',!!st.captions);
  all('[data-go]').forEach(b=>b.onclick=()=>visit(b.dataset.go));
- all('[data-filter]').forEach(b=>b.onclick=()=>{mineFilter=b.dataset.filter;drawMine()});
+ all('[data-filter]').forEach(b=>b.onclick=()=>{if(b.dataset.filter==='uploads')return Vault.browse();mineFilter=b.dataset.filter;drawMine()});
  $('miniHeart').onclick=()=>toggleStar(cur);$('miniPrev').onclick=()=>step(-1);
  $('backResults').onclick=()=>window.fepBack();
  $('heroPlay').onclick=()=>launchFlow(false);$('renewFlow').onclick=()=>launchFlow(true);
@@ -1720,7 +1987,7 @@ const settingData=[
  ['Приложение',[
   ['Обновления','update',()=>updates.open(),()=>updates.badge()],
   ...mobileApp?[]:[['Скачать приложение','store',showDownload]],
-  ['О программе','info',()=>{const el=section04('О программе');el.append(tag('h3','','FEP Music · 0.6.1'),tag('p','muted','Музыкальный плеер от FEP mods. При использовании материалов проекта просим сохранить упоминание автора.'));const link=tag('a','link04','Исходный код на GitHub');link.href='https://github.com/segatop123top-sys/FEP-Music';link.rel='noopener noreferrer';link.target='_blank';el.append(link)}]
+  ['О программе','info',()=>{const el=section04('О программе');el.append(tag('h3','','FEP Music · 0.7.0'),tag('p','muted','Музыкальный плеер от FEP mods. При использовании материалов проекта просим сохранить упоминание автора.'));if(Vault.enabled())el.append(tag('p','muted','ID профиля для назначения модератора'),tag('code','cloudId',profile.settings));const link=tag('a','link04','Исходный код на GitHub');link.href='https://github.com/segatop123top-sys/FEP-Music';link.rel='noopener noreferrer';link.target='_blank';el.append(link)}]
  ]]
 ];
 function lookSettings(menu){
@@ -1919,20 +2186,20 @@ function paintRoom(){
  target.append(tag('h3','',room.title+' · '+(room.total||1)+'/25'),tag('p','muted',room.snapshot?room.snapshot.artist+' — '+room.snapshot.title:'Ждём трек Audius или FEP'));
  const line=tag('div','pair04');
  if(room.host)line.append(makeBtn(room.code,()=>copyText(room.code),'pill04 light','key'));
- else line.append(makeBtn(following?'Остановить':'Слушать вместе',()=>{following=!following;if(following)alignRoom(true);else audio.pause();paintRoom()},'pill04 light','headset'));
- line.append(makeBtn(room.host?'Закрыть':'Выйти',async()=>{try{await rpc('exit',{code:room.code});if(following)audio.pause();following=false;room=null;paintRoom();reloadClub()}catch(e){clubWarn(e)}}));target.append(line)
+ else line.append(makeBtn(following?'Остановить':'Слушать вместе',()=>{following=!following;if(following)alignRoom(true);else pausePlayback();paintRoom()},'pill04 light','headset'));
+ line.append(makeBtn(room.host?'Закрыть':'Выйти',async()=>{try{await rpc('exit',{code:room.code});if(following)pausePlayback();following=false;room=null;paintRoom();reloadClub()}catch(e){clubWarn(e)}}));target.append(line)
 }
 function alignRoom(force=false){
  if(!room||room.host||!following)return;
  const t=song(room.snapshot);
- if(!t){if(playing())audio.pause();return}
+ if(!t){if(playing()||connecting)pausePlayback();return}
  const pos=Math.max(0,room.position||0);
  if(cur.id!==t.id){
    mode='online';lineUp=[t];choose(t,!!room.live);
    const id=sel;audio.addEventListener('loadedmetadata',()=>{if(room&&following&&id===sel)jump(pos)},{once:true})
  }else{
    if((force||Math.abs((audio.currentTime||0)-pos)>3)&&audio.readyState>0)jump(pos);
-   if(room.live&&!playing())play();else if(!room.live&&playing())audio.pause()
+   if(room.live&&!playing())play();else if(!room.live&&(playing()||connecting))pausePlayback()
  }
 }
 async function syncRoom(){
@@ -1943,7 +2210,7 @@ async function syncRoom(){
   const data=await rpc(target.host?'host':'sync',{code:target.code,...(host?{track:compact(cur),position:audio.currentTime,live:playing()}:{})});
   if(room===target){room=data;paintRoom();alignRoom()}
  }catch(e){
-  if(e.message==='room'&&room===target){if(following)audio.pause();room=null;following=false;paintRoom();notify('Комната закрыта.')}
+  if(e.message==='room'&&room===target){if(following)pausePlayback();room=null;following=false;paintRoom();notify('Комната закрыта.')}
   else if(e.message==='credentials')clubWarn(e)
  }finally{appRoomBusy=false}
 }
@@ -1981,6 +2248,7 @@ $('dismiss').onclick=()=>sheet.close?sheet.close():sheet.removeAttribute('open')
 sheet.onclick=e=>{if(e.target===sheet){const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dismiss').click()}};
 
 if(mobileApp){$('getAndroid').hidden=true;$('install').hidden=true}
+Vault.mount();Endpoint.mount(mobileApp,apiOrigin);
 start04();
 $('loginApps').onclick=showDownload;
 $('loginCheck').onclick=()=>updates.open();
